@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title data-i18n="extName">All Internet Download Manager (AIDM)</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="popup.js" defer></script>
+  </head>
+  <body class="popup">
+    <header>
+      <img src="icons/32.png" alt="" width="24" height="24" />
+      <p id="app" role="status" data-i18n="popupChecking"></p>
+      <button id="open" data-i18n="open"></button>
+    </header>
+    <p id="error" class="notice" role="alert" hidden></p>
+    <div id="access" class="notice" hidden>
+      <p data-i18n="popupNoAccess"></p>
+      <button id="grant" data-i18n="popupGrant"></button>
+    </div>
+    <label><input id="enabled" type="checkbox" /> <span data-i18n="popupCapture"></span></label>
+    <fieldset class="overlay">
+      <legend data-i18n="popupOverlay"></legend>
+      <label><input id="overlay" type="checkbox" /> <span data-i18n="popupOverlaySite"></span></label>
+      <label><input id="overlay-video" type="checkbox" /> <span data-i18n="popupOverlayVideo"></span></label>
+    </fieldset>
+    <h2 data-i18n="popupPageVideo"></h2>
+    <p id="page-note" data-i18n="popupPageNote"></p>
+    <button id="qualities" class="primary" data-i18n="popupQualities"></button>
+    <div id="picker"></div>
+    <ul id="formats"></ul>
+    <h2 data-i18n="popupTabMedia"></h2>
+    <p id="empty" data-i18n="popupNoMedia"></p>
+    <ul id="media"></ul>
+    <h2 data-i18n="popupFromPage"></h2>
+    <div class="actions-row">
+      <button id="images" class="primary" data-i18n="popupImages" data-i18n-title="popupImagesTitle"></button>
+      <button id="all" data-i18n="popupFiles" data-i18n-title="popupFilesTitle"></button>
+    </div>
+    <footer>
+      <span class="grow"></span>
+      <button id="options" data-i18n="popupOptions"></button>
+    </footer>
+  </body>
+</html>

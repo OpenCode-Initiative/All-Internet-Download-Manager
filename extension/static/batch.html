@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title data-i18n="batchTitle"></title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="batch.js" defer></script>
+  </head>
+  <body class="page">
+    <h1 data-i18n="batchTitle"></h1>
+    <div class="toolbar">
+      <div id="kinds" class="kinds"></div>
+      <input id="search" type="search" data-i18n-placeholder="batchSearch" data-i18n-aria-label="filter" />
+      <label><input id="toggle" type="checkbox" /> <span data-i18n="batchToggle"></span></label>
+      <button id="send" class="primary" disabled data-i18n="download"></button>
+      <span id="message" role="status" data-i18n="readingPage"></span>
+    </div>
+    <ul id="items"></ul>
+  </body>
+</html>

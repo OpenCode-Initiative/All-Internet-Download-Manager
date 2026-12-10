@@ -1,0 +1,137 @@
+name: CI
+
+# Test-only pipeline. It runs only on pull requests open against main: it
+# lints, builds and tests everything, but publishes nothing. Releases come only
+# from the merge of a PR into main (see release.yml).
+#
+# Do not set a global RUSTFLAGS here: it would replace the
+# `--cfg reqwest_unstable` that .cargo/config.toml sets for HTTP/3.
+# Warnings are denied through the clippy arguments instead.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: read
+
+env:
+  CARGO_TERM_COLOR: always
+  # Cargo 1.100+ changed the build folders and tauri-build 2.6 still expects
+  # the old ones (it copies the sidecars to the wrong place otherwise).
+  __CARGO_TEMPORARY_BUILD_DIR_NEW_LAYOUT_OPT_OUT: "1"
+
+jobs:
+  lint:
+    name: Conventional Commits
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - name: PR title and commits
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          BASE="$(git merge-base "$BASE_SHA" HEAD)"
+          bash ci/release/lint-commits.sh --title
+          bash ci/release/lint-commits.sh "$BASE" HEAD
+          read -r VER LEVEL < <(bash ci/release/next-version.sh HEAD)
+          echo "### On merge, the expected release is v$VER ($LEVEL)" >> "$GITHUB_STEP_SUMMARY"
+
+  fmt:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - run: cargo fmt --all --check
+
+  clippy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash ci/linux-deps.sh
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tauri system packages
+        if: runner.os == 'Linux'
+        run: bash ci/linux-deps.sh
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Tests (everything but aidm-media)
+        run: cargo test --workspace --exclude aidm-media
+      # aidm-media integration tests are flaky when run in parallel on Linux;
+      # the script retries serially and warns when a retry was needed.
+      - name: Tests (aidm-media, with serial retries)
+        run: bash ci/test-media.sh
+
+  extension:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: extension
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.5"
+      - run: bun install --frozen-lockfile
+      - run: bun run check
+      - run: bun run test
+      - run: bun run build
+
+  deny:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          manifest-path: Cargo.toml
+          rust-version: stable
+
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-audit
+      - run: cargo audit
+
+  shell:
+    name: Shell scripts and workflows
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: shellcheck
+        run: shellcheck ci/*.sh ci/release/*.sh .githooks/commit-msg scripts/*.sh app/installer/*.sh
+      - name: actionlint
+        run: |
+          bash <(curl -fsSL https://raw.githubusercontent.com/rhysd/actionlint/main/scripts/download-actionlint.bash)
+          ./actionlint -color

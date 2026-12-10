@@ -1,0 +1,618 @@
+{
+  "extName": {
+    "message": "All Internet Download Manager (AIDM)"
+  },
+  "extShortName": {
+    "message": "AIDM"
+  },
+  "extDescription": {
+    "message": "Envia downloads e mídias do navegador para o aplicativo All Internet Download Manager (AIDM)."
+  },
+  "actionTitle": {
+    "message": "All Internet Download Manager (AIDM)"
+  },
+  "download": {
+    "message": "Baixar"
+  },
+  "downloadCount": {
+    "message": "Baixar $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "open": {
+    "message": "Abrir"
+  },
+  "cancel": {
+    "message": "Cancelar"
+  },
+  "close": {
+    "message": "Fechar"
+  },
+  "save": {
+    "message": "Salvar"
+  },
+  "sending": {
+    "message": "Enviando..."
+  },
+  "sendingProgress": {
+    "message": "Enviando $CURRENT$ de $TOTAL$...",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "sentToApp": {
+    "message": "Enviado ao aplicativo"
+  },
+  "sentToAppDot": {
+    "message": "Enviado ao aplicativo."
+  },
+  "sentShort": {
+    "message": "Enviado"
+  },
+  "openedInApp": {
+    "message": "Aberto no aplicativo"
+  },
+  "openedInAppDot": {
+    "message": "Aberto no aplicativo."
+  },
+  "internalError": {
+    "message": "falha interna da extensão"
+  },
+  "readingPage": {
+    "message": "Lendo a página..."
+  },
+  "pageUnreadable": {
+    "message": "Não foi possível ler a página. Ela foi fechada ou não permite extensões."
+  },
+  "filter": {
+    "message": "Filtrar"
+  },
+  "subfolder": {
+    "message": "Subpasta"
+  },
+  "approxSize": {
+    "message": "Tamanho aproximado"
+  },
+  "noVideoFound": {
+    "message": "nenhum vídeo encontrado nesta página"
+  },
+  "kindVideo": {
+    "message": "Vídeo"
+  },
+  "kindAudio": {
+    "message": "Áudio"
+  },
+  "kindImage": {
+    "message": "Imagem"
+  },
+  "kindDocument": {
+    "message": "Documento"
+  },
+  "kindArchive": {
+    "message": "Compactado"
+  },
+  "kindProgram": {
+    "message": "Programa"
+  },
+  "kindOther": {
+    "message": "Outros"
+  },
+  "tagAudio": {
+    "message": "ÁUDIO"
+  },
+  "tagFile": {
+    "message": "arquivo"
+  },
+  "outputAuto": {
+    "message": "Automático"
+  },
+  "outputOriginal": {
+    "message": "Original"
+  },
+  "hintVideoAuto": {
+    "message": "MP4 quando os codecs permitem, senão MKV. Sem recodificar."
+  },
+  "hintVideoMp4": {
+    "message": "Sempre .mp4, só trocando o recipiente (sem perda)."
+  },
+  "hintVideoMkv": {
+    "message": "Sempre .mkv, só trocando o recipiente (sem perda)."
+  },
+  "hintAudioAuto": {
+    "message": "A faixa como o site entrega, sem conversão."
+  },
+  "hintAudioM4a": {
+    "message": "Áudio AAC em .m4a."
+  },
+  "hintAudioMp3": {
+    "message": "Converte para MP3 de alta qualidade. Leva mais tempo."
+  },
+  "hintAudioOpus": {
+    "message": "Áudio Opus em .opus."
+  },
+  "panelDownloadAs": {
+    "message": "Baixar como"
+  },
+  "panelQuality": {
+    "message": "Qualidade"
+  },
+  "panelOutput": {
+    "message": "Formato final"
+  },
+  "panelSubfolder": {
+    "message": "Subpasta (opcional)"
+  },
+  "panelSubfolderExample": {
+    "message": "Ex.: Séries/Temporada 1"
+  },
+  "panelSubfolderTitle": {
+    "message": "Dentro da pasta de destino do aplicativo, até 3 níveis"
+  },
+  "popupChecking": {
+    "message": "Consultando o aplicativo..."
+  },
+  "popupOpening": {
+    "message": "Abrindo o aplicativo..."
+  },
+  "popupRunning": {
+    "message": "Aplicativo em execução"
+  },
+  "popupNoAccess": {
+    "message": "Sem acesso aos sites, a extensão não captura downloads nem detecta mídias."
+  },
+  "popupGrant": {
+    "message": "Permitir acesso"
+  },
+  "popupCapture": {
+    "message": "Capturar downloads"
+  },
+  "popupOverlay": {
+    "message": "Botão \"Baixar\" sobre vídeos e áudios"
+  },
+  "popupOverlaySite": {
+    "message": "Neste site"
+  },
+  "popupOverlayVideo": {
+    "message": "Neste vídeo"
+  },
+  "popupPageVideo": {
+    "message": "Vídeo da página"
+  },
+  "popupPageNote": {
+    "message": "Para YouTube e centenas de outros sites: lista as qualidades disponíveis."
+  },
+  "popupQualities": {
+    "message": "Ver qualidades"
+  },
+  "popupFetching": {
+    "message": "Buscando as qualidades disponíveis..."
+  },
+  "popupTabMedia": {
+    "message": "Mídias desta aba"
+  },
+  "popupNoMedia": {
+    "message": "Nenhuma detectada ainda. Inicie a reprodução: a lista se atualiza sozinha. Se a extensão foi instalada com esta página aberta, recarregue a página."
+  },
+  "popupFromPage": {
+    "message": "Baixar desta página"
+  },
+  "popupImages": {
+    "message": "Imagens"
+  },
+  "popupImagesTitle": {
+    "message": "Galeria com prévia, filtros de tamanho, subpasta e numeração"
+  },
+  "popupFiles": {
+    "message": "Arquivos e links"
+  },
+  "popupFilesTitle": {
+    "message": "Lista de arquivos e links: documentos, compactados, programas, vídeos..."
+  },
+  "popupOptions": {
+    "message": "Opções"
+  },
+  "popupQueueFolder": {
+    "message": "Fila e pasta de destino"
+  },
+  "popupOpenInApp": {
+    "message": "Abrir no aplicativo"
+  },
+  "optionsTitle": {
+    "message": "Opções do All Internet Download Manager (AIDM)"
+  },
+  "optionsCapture": {
+    "message": "Captura automática"
+  },
+  "optionsEnabled": {
+    "message": "Enviar os downloads do navegador ao aplicativo"
+  },
+  "optionsIncognito": {
+    "message": "Incluir as janelas anônimas"
+  },
+  "optionsIncognitoHint": {
+    "message": "O aplicativo guarda o histórico desses downloads. O navegador também precisa permitir a extensão em janelas anônimas."
+  },
+  "optionsKinds": {
+    "message": "Tipos capturados"
+  },
+  "optionsMinSize": {
+    "message": "Tamanho mínimo (KB)"
+  },
+  "optionsExtensions": {
+    "message": "Extensões que ficam no navegador"
+  },
+  "optionsDomains": {
+    "message": "Sites que ficam no navegador, um por linha (vale para os subdomínios)"
+  },
+  "optionsAltHint": {
+    "message": "Para manter um único download no navegador, segure Alt ao clicar."
+  },
+  "optionsMedia": {
+    "message": "Vídeos e áudios"
+  },
+  "optionsOverlay": {
+    "message": "Mostrar o botão Baixar sobre a mídia"
+  },
+  "optionsOnClick": {
+    "message": "Ao clicar em Baixar num vídeo"
+  },
+  "optionsAskBefore": {
+    "message": "Mostrar as opções antes (qualidade, formato final e subpasta)"
+  },
+  "optionsDirect": {
+    "message": "Baixar direto, na melhor qualidade"
+  },
+  "optionsDirectHint": {
+    "message": "As opções aparecem no próprio navegador. O formato final de \"Baixar direto\" é o padrão das configurações do aplicativo."
+  },
+  "optionsOverlayDomains": {
+    "message": "Sites sem o botão, um por linha"
+  },
+  "optionsReset": {
+    "message": "Restaurar padrão"
+  },
+  "optionsSaved": {
+    "message": "Opções salvas."
+  },
+  "optionsRestored": {
+    "message": "Opções padrão restauradas."
+  },
+  "batchTitle": {
+    "message": "Arquivos e links desta página"
+  },
+  "batchSearch": {
+    "message": "Filtrar por nome ou endereço"
+  },
+  "batchToggle": {
+    "message": "Todos à vista"
+  },
+  "batchEmpty": {
+    "message": "Nenhum arquivo ou link encontrado."
+  },
+  "batchGalleryLink": {
+    "message": "ver com prévia"
+  },
+  "batchVisible": {
+    "message": "$SHOWN$ de $TOTAL$ itens à vista.",
+    "placeholders": {
+      "shown": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "batchGroupName": {
+    "message": "Arquivos e links"
+  },
+  "batchDefaultGroup": {
+    "message": "Lote"
+  },
+  "batchDone": {
+    "message": "$DONE$ de $TOTAL$ enviados ao aplicativo.",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "imagesTitle": {
+    "message": "Imagens desta página"
+  },
+  "imagesReload": {
+    "message": "Recarregar"
+  },
+  "imagesReloadTitle": {
+    "message": "Ler a página de novo"
+  },
+  "imagesSearch": {
+    "message": "Filtrar por endereço ou texto alternativo"
+  },
+  "imagesType": {
+    "message": "Tipo"
+  },
+  "imagesAllTypes": {
+    "message": "Todos os tipos"
+  },
+  "imagesWidth": {
+    "message": "Largura"
+  },
+  "imagesHeight": {
+    "message": "Altura"
+  },
+  "imagesTo": {
+    "message": "a"
+  },
+  "imagesMinWidth": {
+    "message": "Largura mínima"
+  },
+  "imagesMaxWidth": {
+    "message": "Largura máxima (0 é sem limite)"
+  },
+  "imagesMinHeight": {
+    "message": "Altura mínima"
+  },
+  "imagesMaxHeight": {
+    "message": "Altura máxima (0 é sem limite)"
+  },
+  "imagesNoLimit": {
+    "message": "0 no máximo é sem limite"
+  },
+  "imagesOnlyLinks": {
+    "message": "Só de links"
+  },
+  "imagesHideErrors": {
+    "message": "Ocultar com erro"
+  },
+  "imagesShowNames": {
+    "message": "Mostrar nomes"
+  },
+  "imagesColumns": {
+    "message": "Colunas"
+  },
+  "imagesToggle": {
+    "message": "Todas à vista"
+  },
+  "imagesNoSubfolder": {
+    "message": "nenhuma"
+  },
+  "imagesNumber": {
+    "message": "Numerar"
+  },
+  "imagesPrefix": {
+    "message": "prefixo (opcional)"
+  },
+  "imagesPrefixLabel": {
+    "message": "Prefixo dos nomes"
+  },
+  "imagesEmpty": {
+    "message": "Nenhuma imagem encontrada. Role a página até o fim e recarregue."
+  },
+  "imagesCopyUrl": {
+    "message": "Copiar URL"
+  },
+  "imagesCopied": {
+    "message": "Endereço copiado."
+  },
+  "imagesDomain": {
+    "message": "Domínio"
+  },
+  "imagesFolder": {
+    "message": "Pasta"
+  },
+  "imagesOnlyFrom": {
+    "message": "Mostrar só imagens de $ADDRESS$",
+    "placeholders": {
+      "address": {
+        "content": "$1"
+      }
+    }
+  },
+  "imagesExample": {
+    "message": "Exemplo: $NAMES$",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      }
+    }
+  },
+  "imagesVisible": {
+    "message": "$SELECTED$ selecionadas, $SHOWN$ de $TOTAL$ à vista.",
+    "placeholders": {
+      "selected": {
+        "content": "$1"
+      },
+      "shown": {
+        "content": "$2"
+      },
+      "total": {
+        "content": "$3"
+      }
+    }
+  },
+  "imagesGroupName": {
+    "message": "Imagens"
+  },
+  "imagesSent": {
+    "message": "Enviada"
+  },
+  "imagesFailed": {
+    "message": "Falhou"
+  },
+  "imagesDone": {
+    "message": "$DONE$ de $TOTAL$ enviadas ao aplicativo.",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "menuLink": {
+    "message": "Baixar link com AIDM"
+  },
+  "menuImage": {
+    "message": "Baixar imagem com AIDM"
+  },
+  "menuVideo": {
+    "message": "Baixar vídeo com AIDM"
+  },
+  "menuAudio": {
+    "message": "Baixar áudio com AIDM"
+  },
+  "menuSelection": {
+    "message": "Baixar links da seleção com AIDM"
+  },
+  "menuPage": {
+    "message": "Arquivos e links desta página com AIDM"
+  },
+  "menuImages": {
+    "message": "Imagens desta página com AIDM (galeria)"
+  },
+  "menuNoMediaUrl": {
+    "message": "Esta mídia é montada pela página e não tem endereço próprio. Veja as mídias detectadas."
+  },
+  "menuOnlyHttp": {
+    "message": "Só é possível baixar endereços http e https."
+  },
+  "menuSentToBrowser": {
+    "message": "Enviado ao navegador: $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "menuDownloadFailed": {
+    "message": "Não foi possível baixar: $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "errorTimeout": {
+    "message": "o aplicativo não respondeu a tempo"
+  },
+  "errorInvalidReply": {
+    "message": "resposta inválida do host nativo"
+  },
+  "errorUnexpectedReply": {
+    "message": "resposta inesperada do aplicativo"
+  },
+  "errorNotRegistered": {
+    "message": "o AIDM não está registrado neste navegador: reinstale o AIDM ou rode aidm-native-host install no terminal e reinicie o navegador"
+  },
+  "errorForbidden": {
+    "message": "o host nativo não autoriza esta extensão"
+  },
+  "errorHost": {
+    "message": "falha no host nativo: $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "errorHostClosed": {
+    "message": "o host nativo encerrou sem responder"
+  },
+  "errorInvalidUrl": {
+    "message": "endereço inválido"
+  },
+  "errorMediaGone": {
+    "message": "a mídia não está mais disponível nesta aba"
+  },
+  "errorBatchTooLarge": {
+    "message": "itens demais em um lote"
+  },
+  "errorPageNotDownloadable": {
+    "message": "esta página não pode ser baixada"
+  },
+  "errorReopenQualities": {
+    "message": "abra a lista de qualidades de novo"
+  },
+  "captureKept": {
+    "message": "Download mantido no navegador: $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "captureInterrupted": {
+    "message": "o envio foi interrompido"
+  },
+  "contentDownloadVideo": {
+    "message": "Baixar este vídeo"
+  },
+  "contentDownloadTitle": {
+    "message": "Baixar com All Internet Download Manager"
+  },
+  "contentProtected": {
+    "message": "Este conteúdo é protegido e não pode ser baixado."
+  },
+  "contentFetching": {
+    "message": "Buscando as qualidades disponíveis (alguns segundos)..."
+  },
+  "contentOpenInApp": {
+    "message": "Abrir no aplicativo..."
+  },
+  "contentOpenInAppTitle": {
+    "message": "Diálogo \"Adicionar\" do aplicativo, com fila e pasta de destino"
+  },
+  "contentHide": {
+    "message": "Ocultar"
+  },
+  "contentHideTitle": {
+    "message": "Esconde este botão nesta aba até a página ser recarregada"
+  },
+  "contentDetectedMedia": {
+    "message": "Mídias detectadas nesta aba:"
+  },
+  "contentNoQualities": {
+    "message": "Não foi possível listar as qualidades deste vídeo$REASON$.",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "contentChecking": {
+    "message": "Verificando o arquivo..."
+  },
+  "contentVideoFile": {
+    "message": "Arquivo de vídeo"
+  },
+  "contentOriginalQuality": {
+    "message": "Qualidade original"
+  },
+  "contentSingleFile": {
+    "message": "arquivo único deste site"
+  },
+  "contentSendFailed": {
+    "message": "Não foi possível enviar: $REASON$.",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "contentReloadPage": {
+    "message": "recarregue a página"
+  }
+}

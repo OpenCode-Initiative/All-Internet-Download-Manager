@@ -1,0 +1,236 @@
+name: Release
+
+# Production publishing: runs only when a PR is merged into main (the push of
+# the squash commit). The PR already passed the test-only CI before the merge.
+# Builds every installer and the browser extension, creates the vX.Y.Z tag and
+# publishes the GitHub release with the files. It cannot be triggered manually.
+#
+# Version: Conventional Commits since the last tag (ci/release/next-version.sh):
+#   feat -> minor, fix and the rest -> patch, "!" or "BREAKING CHANGE:" -> major
+#   (on 0.x a breaking change bumps the minor). The VERSION file wins if greater.
+# To skip publishing a merge, put [skip release] in the commit message.
+#
+# Do not set a global RUSTFLAGS: it would replace the `--cfg reqwest_unstable`
+# from .cargo/config.toml (HTTP/3).
+
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  version:
+    if: "!contains(github.event.head_commit.message, '[skip release]')"
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      sha: ${{ steps.v.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+      - id: v
+        run: |
+          set -euo pipefail
+          read -r VER LEVEL < <(bash ci/release/next-version.sh HEAD)
+          SHA="$(git rev-parse HEAD)"
+          echo "version: $VER ($LEVEL), commit $SHA"
+          echo "### Version $VER ($LEVEL)" >> "$GITHUB_STEP_SUMMARY"
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+
+  linux:
+    needs: version
+    runs-on: ubuntu-latest
+    # Debian 12 (glibc 2.36), the same base as scripts/container/deb.Containerfile,
+    # so the .deb and the AppImage also run on older distributions.
+    container: docker.io/library/rust:1-bookworm
+    env:
+      VER: ${{ needs.version.outputs.version }}
+      # linuxdeploy is itself an AppImage; containers have no FUSE.
+      APPIMAGE_EXTRACT_AND_RUN: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.version.outputs.sha }}
+      - name: Release version
+        run: bash ci/release/set-version.sh "$VER"
+      - name: System packages
+        run: bash ci/linux-deps.sh
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: release-linux
+      - name: tauri-cli
+        run: cargo install tauri-cli --version "^2" --locked
+      - name: .deb and .AppImage
+        run: sh scripts/bundle.sh --bundles deb,appimage
+      - name: Release file names
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          mv dist/*.deb "out/AIDM-$VER-linux-amd64.deb"
+          mv dist/*.AppImage "out/AIDM-$VER-linux-x86_64.AppImage"
+          ls -l out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pkg-linux
+          path: out/*
+          if-no-files-found: error
+          retention-days: 1
+
+  windows:
+    needs: version
+    runs-on: windows-latest
+    env:
+      VER: ${{ needs.version.outputs.version }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.version.outputs.sha }}
+      - name: Release version
+        run: bash ci/release/set-version.sh "$VER"
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: release-windows
+      - name: tauri-cli
+        run: cargo install tauri-cli --version "^2" --locked
+      - name: NSIS installer
+        shell: pwsh
+        run: ./scripts/bundle.ps1 --bundles nsis
+      - name: Release file names
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          mv dist/*-setup.exe "out/AIDM-$VER-windows-x86_64-setup.exe"
+          ls -l out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pkg-windows
+          path: out/*
+          if-no-files-found: error
+          retention-days: 1
+
+  macos:
+    needs: version
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-latest
+            arch: arm64
+          - runner: macos-15-intel
+            arch: x86_64
+    runs-on: ${{ matrix.runner }}
+    env:
+      VER: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.version.outputs.sha }}
+      - name: Release version
+        run: bash ci/release/set-version.sh "$VER"
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: release-macos-${{ matrix.arch }}
+      - name: tauri-cli
+        run: cargo install tauri-cli --version "^2" --locked
+      - name: .dmg
+        run: sh scripts/bundle.sh --bundles dmg
+      - name: Release file names
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          mv dist/*.dmg "out/AIDM-$VER-macos-${{ matrix.arch }}.dmg"
+          ls -l out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pkg-macos-${{ matrix.arch }}
+          path: out/*
+          if-no-files-found: error
+          retention-days: 1
+
+  extension:
+    needs: version
+    runs-on: ubuntu-latest
+    env:
+      VER: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.version.outputs.sha }}
+      - name: Release version
+        run: bash ci/release/set-version.sh "$VER"
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.5"
+      - name: Check, test and build
+        working-directory: extension
+        run: |
+          bun install --frozen-lockfile
+          bun run check
+          bun run test
+          bun run build
+      - name: Zips
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          for target in chromium firefox; do
+            grep -q "\"version\": \"$VER\"" "extension/dist/$target/manifest.json"
+            (cd "extension/dist/$target" && zip -qr -X "../../../out/AIDM-$VER-extension-$target.zip" .)
+          done
+          cp THIRD_PARTY_NOTICES.md out/
+          ls -l out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pkg-extension
+          path: out/*
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: [version, linux, windows, macos, extension]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.version.outputs.sha }}
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: pkg-*
+          path: dist
+          merge-multiple: true
+      - name: SHA256SUMS
+        run: cd dist && sha256sum -- * | tee SHA256SUMS.txt
+      - name: Tag and release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VER: ${{ needs.version.outputs.version }}
+          SHA: ${{ needs.version.outputs.sha }}
+        run: |
+          set -euo pipefail
+          bash ci/release/notes.sh "$VER" "$SHA" > "$RUNNER_TEMP/notes.md"
+          if gh release view "v$VER" >/dev/null 2>&1; then
+            echo "release v$VER already exists: updating the files"
+            gh release upload "v$VER" dist/* --clobber
+          else
+            gh release create "v$VER" dist/* --target "$SHA" \
+              --title "All Internet Download Manager $VER" --notes-file "$RUNNER_TEMP/notes.md" --latest
+          fi

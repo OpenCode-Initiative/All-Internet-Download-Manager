@@ -1,0 +1,637 @@
+{
+  "extName": {
+    "message": "All Internet Download Manager (AIDM)",
+    "description": "Extension name."
+  },
+  "extShortName": {
+    "message": "AIDM",
+    "description": "Short extension name."
+  },
+  "extDescription": {
+    "message": "Sends downloads, videos and media from the browser to the All Internet Download Manager (AIDM) desktop app.",
+    "description": "Store description."
+  },
+  "actionTitle": {
+    "message": "All Internet Download Manager (AIDM)",
+    "description": "Toolbar button tooltip."
+  },
+  "download": {
+    "message": "Download",
+    "description": "Download button."
+  },
+  "downloadCount": {
+    "message": "Download $COUNT$",
+    "description": "Download button with the number of selected items.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "open": {
+    "message": "Open",
+    "description": "Open button."
+  },
+  "cancel": {
+    "message": "Cancel"
+  },
+  "close": {
+    "message": "Close"
+  },
+  "save": {
+    "message": "Save"
+  },
+  "sending": {
+    "message": "Sending..."
+  },
+  "sendingProgress": {
+    "message": "Sending $CURRENT$ of $TOTAL$...",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "sentToApp": {
+    "message": "Sent to the app"
+  },
+  "sentToAppDot": {
+    "message": "Sent to the app."
+  },
+  "sentShort": {
+    "message": "Sent",
+    "description": "Result of one item in a batch."
+  },
+  "openedInApp": {
+    "message": "Opened in the app"
+  },
+  "openedInAppDot": {
+    "message": "Opened in the app."
+  },
+  "internalError": {
+    "message": "internal extension error"
+  },
+  "readingPage": {
+    "message": "Reading the page..."
+  },
+  "pageUnreadable": {
+    "message": "Could not read the page. It was closed or does not allow extensions."
+  },
+  "filter": {
+    "message": "Filter",
+    "description": "Accessible label of a search field."
+  },
+  "subfolder": {
+    "message": "Subfolder"
+  },
+  "approxSize": {
+    "message": "Approximate size"
+  },
+  "noVideoFound": {
+    "message": "no video found on this page"
+  },
+  "kindVideo": {
+    "message": "Video"
+  },
+  "kindAudio": {
+    "message": "Audio"
+  },
+  "kindImage": {
+    "message": "Image"
+  },
+  "kindDocument": {
+    "message": "Document"
+  },
+  "kindArchive": {
+    "message": "Archive"
+  },
+  "kindProgram": {
+    "message": "Program"
+  },
+  "kindOther": {
+    "message": "Other"
+  },
+  "tagAudio": {
+    "message": "AUDIO",
+    "description": "Tag for audio-only media."
+  },
+  "tagFile": {
+    "message": "file",
+    "description": "Fallback format tag."
+  },
+  "outputAuto": {
+    "message": "Automatic",
+    "description": "Output format: automatic."
+  },
+  "outputOriginal": {
+    "message": "Original",
+    "description": "Audio output format: as served by the site."
+  },
+  "hintVideoAuto": {
+    "message": "MP4 when the codecs allow it, otherwise MKV. No re-encoding."
+  },
+  "hintVideoMp4": {
+    "message": "Always .mp4, only changing the container (lossless)."
+  },
+  "hintVideoMkv": {
+    "message": "Always .mkv, only changing the container (lossless)."
+  },
+  "hintAudioAuto": {
+    "message": "The track as the site serves it, without conversion."
+  },
+  "hintAudioM4a": {
+    "message": "AAC audio in .m4a."
+  },
+  "hintAudioMp3": {
+    "message": "Converts to high quality MP3. Takes longer."
+  },
+  "hintAudioOpus": {
+    "message": "Opus audio in .opus."
+  },
+  "panelDownloadAs": {
+    "message": "Download as"
+  },
+  "panelQuality": {
+    "message": "Quality"
+  },
+  "panelOutput": {
+    "message": "Output format"
+  },
+  "panelSubfolder": {
+    "message": "Subfolder (optional)"
+  },
+  "panelSubfolderExample": {
+    "message": "E.g. Series/Season 1"
+  },
+  "panelSubfolderTitle": {
+    "message": "Inside the app's destination folder, up to 3 levels"
+  },
+  "popupChecking": {
+    "message": "Checking the app..."
+  },
+  "popupOpening": {
+    "message": "Opening the app..."
+  },
+  "popupRunning": {
+    "message": "App running"
+  },
+  "popupNoAccess": {
+    "message": "Without site access, the extension does not capture downloads or detect media."
+  },
+  "popupGrant": {
+    "message": "Allow access"
+  },
+  "popupCapture": {
+    "message": "Capture downloads"
+  },
+  "popupOverlay": {
+    "message": "\"Download\" button over videos and audio"
+  },
+  "popupOverlaySite": {
+    "message": "On this site"
+  },
+  "popupOverlayVideo": {
+    "message": "On this video"
+  },
+  "popupPageVideo": {
+    "message": "Page video"
+  },
+  "popupPageNote": {
+    "message": "For YouTube and hundreds of other sites: lists the available qualities."
+  },
+  "popupQualities": {
+    "message": "Show qualities"
+  },
+  "popupFetching": {
+    "message": "Fetching the available qualities..."
+  },
+  "popupTabMedia": {
+    "message": "Media in this tab"
+  },
+  "popupNoMedia": {
+    "message": "None detected yet. Start playback: the list updates on its own. If the extension was installed with this page open, reload the page."
+  },
+  "popupFromPage": {
+    "message": "Download from this page"
+  },
+  "popupImages": {
+    "message": "Images"
+  },
+  "popupImagesTitle": {
+    "message": "Gallery with preview, size filters, subfolder and numbering"
+  },
+  "popupFiles": {
+    "message": "Files and links"
+  },
+  "popupFilesTitle": {
+    "message": "List of files and links: documents, archives, programs, videos..."
+  },
+  "popupOptions": {
+    "message": "Options"
+  },
+  "popupQueueFolder": {
+    "message": "Queue and destination folder"
+  },
+  "popupOpenInApp": {
+    "message": "Open in the app"
+  },
+  "optionsTitle": {
+    "message": "All Internet Download Manager (AIDM) options"
+  },
+  "optionsCapture": {
+    "message": "Automatic capture"
+  },
+  "optionsEnabled": {
+    "message": "Send browser downloads to the app"
+  },
+  "optionsIncognito": {
+    "message": "Include incognito windows"
+  },
+  "optionsIncognitoHint": {
+    "message": "The app keeps the history of these downloads. The browser must also allow the extension in incognito windows."
+  },
+  "optionsKinds": {
+    "message": "Captured types"
+  },
+  "optionsMinSize": {
+    "message": "Minimum size (KB)"
+  },
+  "optionsExtensions": {
+    "message": "Extensions that stay in the browser"
+  },
+  "optionsDomains": {
+    "message": "Sites that stay in the browser, one per line (includes subdomains)"
+  },
+  "optionsAltHint": {
+    "message": "To keep a single download in the browser, hold Alt while clicking."
+  },
+  "optionsMedia": {
+    "message": "Videos and audio"
+  },
+  "optionsOverlay": {
+    "message": "Show the Download button over media"
+  },
+  "optionsOnClick": {
+    "message": "When clicking Download on a video"
+  },
+  "optionsAskBefore": {
+    "message": "Show the options first (quality, output format and subfolder)"
+  },
+  "optionsDirect": {
+    "message": "Download directly, in the best quality"
+  },
+  "optionsDirectHint": {
+    "message": "The options appear in the browser itself. The output format for \"Download directly\" is the default from the app settings."
+  },
+  "optionsOverlayDomains": {
+    "message": "Sites without the button, one per line"
+  },
+  "optionsReset": {
+    "message": "Restore defaults"
+  },
+  "optionsSaved": {
+    "message": "Options saved."
+  },
+  "optionsRestored": {
+    "message": "Default options restored."
+  },
+  "batchTitle": {
+    "message": "Files and links on this page"
+  },
+  "batchSearch": {
+    "message": "Filter by name or URL"
+  },
+  "batchToggle": {
+    "message": "All visible"
+  },
+  "batchEmpty": {
+    "message": "No files or links found."
+  },
+  "batchGalleryLink": {
+    "message": "view with preview"
+  },
+  "batchVisible": {
+    "message": "$SHOWN$ of $TOTAL$ items visible.",
+    "placeholders": {
+      "shown": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "batchGroupName": {
+    "message": "Files and links",
+    "description": "Default group name in the app."
+  },
+  "batchDefaultGroup": {
+    "message": "Batch",
+    "description": "Group name in the app when the page has no title."
+  },
+  "batchDone": {
+    "message": "$DONE$ of $TOTAL$ sent to the app.",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "imagesTitle": {
+    "message": "Images on this page"
+  },
+  "imagesReload": {
+    "message": "Reload"
+  },
+  "imagesReloadTitle": {
+    "message": "Read the page again"
+  },
+  "imagesSearch": {
+    "message": "Filter by URL or alt text"
+  },
+  "imagesType": {
+    "message": "Type"
+  },
+  "imagesAllTypes": {
+    "message": "All types"
+  },
+  "imagesWidth": {
+    "message": "Width"
+  },
+  "imagesHeight": {
+    "message": "Height"
+  },
+  "imagesTo": {
+    "message": "to",
+    "description": "Between minimum and maximum size."
+  },
+  "imagesMinWidth": {
+    "message": "Minimum width"
+  },
+  "imagesMaxWidth": {
+    "message": "Maximum width (0 means no limit)"
+  },
+  "imagesMinHeight": {
+    "message": "Minimum height"
+  },
+  "imagesMaxHeight": {
+    "message": "Maximum height (0 means no limit)"
+  },
+  "imagesNoLimit": {
+    "message": "0 as maximum means no limit"
+  },
+  "imagesOnlyLinks": {
+    "message": "Only from links"
+  },
+  "imagesHideErrors": {
+    "message": "Hide broken"
+  },
+  "imagesShowNames": {
+    "message": "Show names"
+  },
+  "imagesColumns": {
+    "message": "Columns"
+  },
+  "imagesToggle": {
+    "message": "All visible"
+  },
+  "imagesNoSubfolder": {
+    "message": "none"
+  },
+  "imagesNumber": {
+    "message": "Number",
+    "description": "Checkbox: number the file names."
+  },
+  "imagesPrefix": {
+    "message": "prefix (optional)"
+  },
+  "imagesPrefixLabel": {
+    "message": "Name prefix"
+  },
+  "imagesEmpty": {
+    "message": "No images found. Scroll to the end of the page and reload."
+  },
+  "imagesCopyUrl": {
+    "message": "Copy URL"
+  },
+  "imagesCopied": {
+    "message": "URL copied."
+  },
+  "imagesDomain": {
+    "message": "Domain"
+  },
+  "imagesFolder": {
+    "message": "Folder"
+  },
+  "imagesOnlyFrom": {
+    "message": "Show only images from $ADDRESS$",
+    "placeholders": {
+      "address": {
+        "content": "$1"
+      }
+    }
+  },
+  "imagesExample": {
+    "message": "Example: $NAMES$",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      }
+    }
+  },
+  "imagesVisible": {
+    "message": "$SELECTED$ selected, $SHOWN$ of $TOTAL$ visible.",
+    "placeholders": {
+      "selected": {
+        "content": "$1"
+      },
+      "shown": {
+        "content": "$2"
+      },
+      "total": {
+        "content": "$3"
+      }
+    }
+  },
+  "imagesGroupName": {
+    "message": "Images",
+    "description": "Default group name in the app."
+  },
+  "imagesSent": {
+    "message": "Sent"
+  },
+  "imagesFailed": {
+    "message": "Failed"
+  },
+  "imagesDone": {
+    "message": "$DONE$ of $TOTAL$ sent to the app.",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "menuLink": {
+    "message": "Download link with AIDM"
+  },
+  "menuImage": {
+    "message": "Download image with AIDM"
+  },
+  "menuVideo": {
+    "message": "Download video with AIDM"
+  },
+  "menuAudio": {
+    "message": "Download audio with AIDM"
+  },
+  "menuSelection": {
+    "message": "Download links in the selection with AIDM"
+  },
+  "menuPage": {
+    "message": "Files and links on this page with AIDM"
+  },
+  "menuImages": {
+    "message": "Images on this page with AIDM (gallery)"
+  },
+  "menuNoMediaUrl": {
+    "message": "This media is assembled by the page and has no URL of its own. See the detected media."
+  },
+  "menuOnlyHttp": {
+    "message": "Only http and https URLs can be downloaded."
+  },
+  "menuSentToBrowser": {
+    "message": "Sent to the browser: $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "menuDownloadFailed": {
+    "message": "Could not download: $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "errorTimeout": {
+    "message": "the app did not respond in time"
+  },
+  "errorInvalidReply": {
+    "message": "invalid reply from the native host"
+  },
+  "errorUnexpectedReply": {
+    "message": "unexpected reply from the app"
+  },
+  "errorNotRegistered": {
+    "message": "AIDM is not registered in this browser: reinstall AIDM or run aidm-native-host install in a terminal and restart the browser"
+  },
+  "errorForbidden": {
+    "message": "the native host does not allow this extension"
+  },
+  "errorHost": {
+    "message": "native host failure: $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "errorHostClosed": {
+    "message": "the native host exited without replying"
+  },
+  "errorInvalidUrl": {
+    "message": "invalid URL"
+  },
+  "errorMediaGone": {
+    "message": "the media is no longer available in this tab"
+  },
+  "errorBatchTooLarge": {
+    "message": "too many items in one batch"
+  },
+  "errorPageNotDownloadable": {
+    "message": "this page cannot be downloaded"
+  },
+  "errorReopenQualities": {
+    "message": "open the list of qualities again"
+  },
+  "captureKept": {
+    "message": "Download kept in the browser: $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "captureInterrupted": {
+    "message": "sending was interrupted"
+  },
+  "contentDownloadVideo": {
+    "message": "Download this video"
+  },
+  "contentDownloadTitle": {
+    "message": "Download with All Internet Download Manager"
+  },
+  "contentProtected": {
+    "message": "This content is protected and cannot be downloaded."
+  },
+  "contentFetching": {
+    "message": "Fetching the available qualities (a few seconds)..."
+  },
+  "contentOpenInApp": {
+    "message": "Open in the app..."
+  },
+  "contentOpenInAppTitle": {
+    "message": "The app's \"Add\" dialog, with queue and destination folder"
+  },
+  "contentHide": {
+    "message": "Hide"
+  },
+  "contentHideTitle": {
+    "message": "Hide this button on this tab until the page is reloaded"
+  },
+  "contentDetectedMedia": {
+    "message": "Media detected in this tab:"
+  },
+  "contentNoQualities": {
+    "message": "Could not list the qualities of this video$REASON$.",
+    "description": "REASON is empty or \" (message)\".",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "contentChecking": {
+    "message": "Checking the file..."
+  },
+  "contentVideoFile": {
+    "message": "Video file"
+  },
+  "contentOriginalQuality": {
+    "message": "Original quality"
+  },
+  "contentSingleFile": {
+    "message": "single file from this site"
+  },
+  "contentSendFailed": {
+    "message": "Could not send: $REASON$.",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "contentReloadPage": {
+    "message": "reload the page"
+  }
+}

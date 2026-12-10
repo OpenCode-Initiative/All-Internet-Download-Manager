@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title data-i18n="imagesTitle"></title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="images.js" defer></script>
+  </head>
+  <body class="page gallery-page">
+    <h1 data-i18n="imagesTitle"></h1>
+    <div class="toolbar gallery-tools">
+      <div class="row">
+        <button id="reload" type="button" data-i18n="imagesReload" data-i18n-title="imagesReloadTitle"></button>
+        <input id="search" type="search" data-i18n-placeholder="imagesSearch" data-i18n-aria-label="filter" />
+        <select id="type" data-i18n-aria-label="imagesType">
+          <option value="" data-i18n="imagesAllTypes"></option>
+          <option value="jpg">JPG</option>
+          <option value="png">PNG</option>
+          <option value="webp">WebP</option>
+          <option value="avif">AVIF</option>
+          <option value="gif">GIF</option>
+          <option value="svg">SVG</option>
+        </select>
+      </div>
+      <div class="row">
+        <label><span data-i18n="imagesWidth"></span> <input id="min-width" type="number" min="0" step="50" value="0" data-i18n-aria-label="imagesMinWidth" /> <span data-i18n="imagesTo"></span>
+          <input id="max-width" type="number" min="0" step="50" value="0" data-i18n-aria-label="imagesMaxWidth" /> px</label>
+        <label><span data-i18n="imagesHeight"></span> <input id="min-height" type="number" min="0" step="50" value="0" data-i18n-aria-label="imagesMinHeight" /> <span data-i18n="imagesTo"></span>
+          <input id="max-height" type="number" min="0" step="50" value="0" data-i18n-aria-label="imagesMaxHeight" /> px</label>
+        <span class="hint" data-i18n="imagesNoLimit"></span>
+      </div>
+      <div class="row">
+        <label><input id="only-links" type="checkbox" /> <span data-i18n="imagesOnlyLinks"></span></label>
+        <label><input id="hide-errors" type="checkbox" checked /> <span data-i18n="imagesHideErrors"></span></label>
+        <label><input id="show-names" type="checkbox" /> <span data-i18n="imagesShowNames"></span></label>
+        <label><span data-i18n="imagesColumns"></span> <input id="columns" type="range" min="1" max="8" value="4" /></label>
+      </div>
+      <div class="row">
+        <label><input id="toggle" type="checkbox" /> <span data-i18n="imagesToggle"></span></label>
+        <span id="message" role="status" data-i18n="readingPage"></span>
+      </div>
+      <div class="row">
+        <label class="grow"><span data-i18n="subfolder"></span> <input id="subfolder" type="text" data-i18n-placeholder="imagesNoSubfolder" /></label>
+        <label><input id="sequence" type="checkbox" checked /> <span data-i18n="imagesNumber"></span></label>
+        <input id="prefix" type="text" data-i18n-placeholder="imagesPrefix" data-i18n-aria-label="imagesPrefixLabel" />
+        <button id="send" class="primary" disabled data-i18n="download"></button>
+      </div>
+      <small id="preview" class="hint"></small>
+    </div>
+    <ul id="grid" class="grid"></ul>
+  </body>
+</html>

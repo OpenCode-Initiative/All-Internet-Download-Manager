@@ -1,0 +1,3 @@
+# Required by reqwest's HTTP/3 support. An external RUSTFLAGS variable replaces this value.
+[build]
+rustflags = ["--cfg", "reqwest_unstable"]

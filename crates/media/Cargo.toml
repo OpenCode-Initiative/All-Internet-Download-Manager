@@ -1,0 +1,47 @@
+[package]
+name = "aidm-media"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+aes = "0.9"
+base64 = "0.23"
+bytes = "1"
+cbc = "0.2"
+chrono = { version = "0.4", default-features = false }
+# Parser from the dash-mpd project, split from its download code in version 0.21.
+# The `log` feature is required: version 0.1.0 does not compile without it.
+dash-mpd-core = { version = "0.1", default-features = false, features = ["log"] }
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
+aidm-core.workspace = true
+m3u8-rs = "6"
+quick-xml = "0.42"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.11"
+thiserror = "2"
+tokio = { version = "1", features = ["rt", "sync", "time", "macros", "process", "io-util"] }
+tracing = "0.1"
+
+[dev-dependencies]
+h3 = "0.0.8"
+h3-quinn = "0.0.10"
+http-body-util = "0.1.5"
+hyper = { version = "1", features = ["server", "http1", "http2"] }
+hyper-util = { version = "0.1.21", features = ["tokio", "server"] }
+quinn = { version = "0.11", default-features = false, features = ["runtime-tokio", "rustls-aws-lc-rs"] }
+rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs", "pem"] }
+tempfile = "3.27.0"
+tokio = { version = "1", features = ["rt-multi-thread", "net"] }
+tokio-rustls = "0.26"
+
+# Built with the tests, which use it in place of ffmpeg.
+[[example]]
+name = "fake_ffmpeg"

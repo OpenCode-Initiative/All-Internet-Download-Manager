@@ -1,0 +1,40 @@
+[package]
+name = "aidm-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+bytes = "1"
+fs4 = { version = "1.1.1", default-features = false, features = ["sync"] }
+http = "1"
+httpdate = "1"
+hyper-util = { version = "0.1", features = ["client-proxy", "client-proxy-system"] }
+percent-encoding = "2"
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls", "http2", "http3", "stream", "system-proxy", "socks"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.11"
+thiserror = "2"
+tokio = { version = "1", features = ["rt", "sync", "time", "macros"] }
+tokio-util = "0.7"
+tracing = "0.1"
+
+[dev-dependencies]
+futures-util = "0.3"
+h3 = "0.0.8"
+h3-quinn = "0.0.10"
+http-body-util = "0.1"
+hyper = { version = "1", features = ["server", "http1", "http2"] }
+hyper-util = { version = "0.1", features = ["tokio", "server"] }
+quinn = { version = "0.11", default-features = false, features = ["runtime-tokio", "rustls-aws-lc-rs"] }
+rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs", "pem"] }
+tempfile = "3"
+tokio = { version = "1", features = ["rt-multi-thread", "net", "io-util", "test-util"] }
+tokio-rustls = "0.26"

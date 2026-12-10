@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>All Internet Download Manager</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="toolbar" id="toolbar">
+    <div class="group">
+      <button class="big primary" data-action="add" data-icon="add" title="Add a file, video, playlist or stream (Ctrl+N)" data-i18n data-i18n-title>Add</button>
+    </div>
+    <div class="group" aria-label="Selected download" data-i18n-label>
+      <button class="big" data-action="start" data-icon="start" data-needs="one" data-i18n>Start</button>
+      <button class="big" data-action="pause" data-icon="pause" data-needs="one" data-i18n>Pause</button>
+      <button class="big" data-action="resume" data-icon="resume" data-needs="one" data-i18n>Resume</button>
+      <button class="big" data-action="finish" data-icon="finish" data-needs="one" title="Stops a live recording and saves what was recorded so far" data-i18n data-i18n-title>Finish</button>
+      <button class="big" data-action="restart" data-icon="restart" data-needs="one" data-i18n>Restart</button>
+      <button class="big" data-action="remove" data-icon="remove" data-needs="one" title="Remove (Delete)" data-i18n data-i18n-title>Remove</button>
+    </div>
+    <div class="group" aria-label="File" data-i18n-label>
+      <button class="big" data-action="open" data-icon="open" data-needs="one" data-i18n>Open</button>
+      <button class="big" data-action="folder" data-icon="folder" data-needs="one" title="Open file location" data-i18n data-i18n-title>Folder</button>
+    </div>
+    <div class="group" aria-label="All" data-i18n-label>
+      <button class="big" data-action="pauseAll" data-icon="pauseAll" data-i18n>Pause all</button>
+      <button class="big" data-action="resumeAll" data-icon="resumeAll" data-i18n>Resume all</button>
+    </div>
+    <span class="grow"></span>
+    <div class="group view" id="view" role="radiogroup" aria-label="View" data-i18n-label>
+      <button class="big" data-view="list" data-icon="all" role="radio" title="Compact list" data-i18n data-i18n-title>List</button>
+      <button class="big" data-view="blocks" data-icon="blocks" role="radio" title="Blocks with preview" data-i18n data-i18n-title>Blocks</button>
+      <select id="cardSize" title="Block size" aria-label="Block size" data-i18n-title data-i18n-label>
+        <option value="p" data-i18n="size|S">S</option>
+        <option value="m" data-i18n="size|M">M</option>
+        <option value="g" data-i18n="size|L">L</option>
+      </select>
+    </div>
+    <div class="group">
+      <button class="big" data-action="settings" data-icon="settings" data-i18n>Settings</button>
+    </div>
+  </header>
+
+  <div id="banners"></div>
+
+  <main class="layout">
+    <nav class="sidebar" id="sidebar"></nav>
+    <section class="content">
+      <table class="downloads">
+        <colgroup id="cols"></colgroup>
+        <thead>
+          <tr id="head"></tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div class="cards" id="cards" hidden></div>
+      <p class="empty" id="empty" hidden data-i18n>Nothing here.</p>
+      <div class="more" id="more" hidden><button id="loadMore" data-i18n>Load more</button></div>
+    </section>
+    <aside class="details" id="details" hidden></aside>
+  </main>
+
+  <dialog id="dialog"></dialog>
+  <div class="menu" id="menu" hidden></div>
+
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

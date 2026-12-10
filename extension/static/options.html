@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title data-i18n="optionsTitle">All Internet Download Manager (AIDM)</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="options.js" defer></script>
+  </head>
+  <body class="page">
+    <h1 data-i18n="optionsTitle"></h1>
+    <form id="form">
+      <h2 data-i18n="optionsCapture"></h2>
+      <label><input id="enabled" type="checkbox" /> <span data-i18n="optionsEnabled"></span></label>
+      <label><input id="incognito" type="checkbox" /> <span data-i18n="optionsIncognito"></span></label>
+      <p class="hint" data-i18n="optionsIncognitoHint"></p>
+      <fieldset>
+        <legend data-i18n="optionsKinds"></legend>
+        <div id="kinds" class="kinds"></div>
+      </fieldset>
+      <label class="field">
+        <span data-i18n="optionsMinSize"></span>
+        <input id="minSize" type="number" min="0" step="1" />
+      </label>
+      <label class="field">
+        <span data-i18n="optionsExtensions"></span>
+        <textarea id="extensions" rows="2" spellcheck="false"></textarea>
+      </label>
+      <label class="field">
+        <span data-i18n="optionsDomains"></span>
+        <textarea id="domains" rows="4" spellcheck="false"></textarea>
+      </label>
+      <p class="hint" data-i18n="optionsAltHint"></p>
+      <h2 data-i18n="optionsMedia"></h2>
+      <label><input id="overlay" type="checkbox" /> <span data-i18n="optionsOverlay"></span></label>
+      <fieldset>
+        <legend data-i18n="optionsOnClick"></legend>
+        <label><input id="askBefore" name="askBefore" type="radio" /> <span data-i18n="optionsAskBefore"></span></label>
+        <label><input id="downloadDirect" name="askBefore" type="radio" /> <span data-i18n="optionsDirect"></span></label>
+        <p class="hint" data-i18n="optionsDirectHint"></p>
+      </fieldset>
+      <label class="field">
+        <span data-i18n="optionsOverlayDomains"></span>
+        <textarea id="overlayDomains" rows="4" spellcheck="false"></textarea>
+      </label>
+      <footer>
+        <button class="primary" data-i18n="save"></button>
+        <button id="reset" type="button" data-i18n="optionsReset"></button>
+        <span id="saved" role="status"></span>
+      </footer>
+    </form>
+  </body>
+</html>

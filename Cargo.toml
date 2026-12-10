@@ -1,0 +1,20 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "app"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.89"
+publish = false
+license = "Apache-2.0"
+repository = "https://github.com/brmorillo/all-internet-download-manager"
+
+[workspace.dependencies]
+aidm-core = { path = "crates/core" }
+aidm-ipc = { path = "crates/ipc" }
+aidm-media = { path = "crates/media" }
+aidm-storage = { path = "crates/storage" }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
