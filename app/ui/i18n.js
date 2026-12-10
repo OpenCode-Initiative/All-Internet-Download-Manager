@@ -58,7 +58,7 @@ const PT_BR = {
   "Stops a live recording and saves what was recorded so far": "Encerra uma gravação ao vivo e salva o que já foi gravado",
   "Restart": "Reiniciar",
   "Remove": "Remover",
-  "Remove (Delete)": "Remover (Delete)",
+  "Remove (Delete; Shift+Delete also deletes the files)": "Remover (Delete; Shift+Delete também apaga os arquivos)",
   "Open": "Abrir",
   "Folder": "Pasta",
   "Open file location": "Abrir local do arquivo",

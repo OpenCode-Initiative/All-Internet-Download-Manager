@@ -988,7 +988,7 @@ function renderDetails() {
 
 // ---------- actions ----------
 
-async function act(action) {
+async function act(action, options = {}) {
   const list = selection();
   const d = list.length === 1 ? list[0] : null;
   const simple = { start: "start", pause: "pause", resume: "resume", finish: "finish", restart: "restart" };
@@ -1000,7 +1000,7 @@ async function act(action) {
     case "add":
       return addDialog();
     case "remove":
-      return list.length && removeDialog(list);
+      return list.length && removeDialog(list, options);
     case "open":
       for (const each of list.filter((x) => x.status === "completed").slice(0, 10)) await call("open_file", { id: each.id });
       return;
@@ -1686,8 +1686,9 @@ function renderMediaChoices(root, info, ffmpeg) {
   };
 }
 
-function removeDialog(list) {
-  const files = h("input", { type: "checkbox" });
+// Shift+Delete opens it with "Also delete the files" already checked.
+function removeDialog(list, { deleteFiles = false } = {}) {
+  const files = h("input", { type: "checkbox", checked: deleteFiles });
   const many = list.length > 1;
   openDialog(
     many ? t("Remove downloads") : t("Remove download"),
@@ -1697,7 +1698,7 @@ function removeDialog(list) {
       h("button", { type: "button", onclick: closeDialog }, t("Cancel")),
       h("button", {
         class: "primary danger",
-        // Delete then Enter removes: focus starts here, not on the X.
+        // Delete (or Shift+Delete) then Enter removes: focus starts here, not on the X.
         autofocus: true,
         onclick: async (e) => {
           e.target.disabled = true;
@@ -2713,7 +2714,7 @@ document.addEventListener("keydown", (e) => {
   } else if (e.key === "Escape" && !typing && state.picked.size) {
     clearSelection();
   } else if (e.key === "Delete" && !typing && selection().length) {
-    act("remove");
+    act("remove", { deleteFiles: e.shiftKey });
   } else if ((NAV_KEYS.has(e.key) || (view.mode === "blocks" && SIDE_KEYS.has(e.key))) && !typing && !e.ctrlKey && !e.altKey) {
     e.preventDefault();
     moveSelection(e.key, e.shiftKey);
