@@ -1,5 +1,5 @@
 // Media detected per tab, only by reading response headers.
-import { describeHls, sameAsMaster } from "./hls-info.ts";
+import { describeHls, knownSegment, variantOfListed } from "./hls-info.ts";
 import {
   classify,
   dispositionName,
@@ -72,7 +72,7 @@ export async function trackMedia(details: HeadersDetails): Promise<void> {
   if (!media && !navigated) return;
   await ready();
   if (navigated) delete state.media[tabId];
-  if (media) {
+  if (media && !knownSegment(media.url)) {
     const list = state.media[tabId] ?? [];
     if (list.some((other) => other.url === media.url)) return;
     // When the limit is reached, the oldest are dropped.
@@ -101,7 +101,9 @@ async function describe(tabId: number, url: string): Promise<void> {
   }
   const list = state.media[tabId] ?? [];
   const urls = list.filter((entry) => entry.type === "hls").map((entry) => entry.url);
-  state.media[tabId] = list.filter((entry) => entry.type !== "hls" || !sameAsMaster(entry.url, urls));
+  state.media[tabId] = list.filter((entry) =>
+    entry.type === "hls" ? !variantOfListed(entry.url, urls) : !knownSegment(entry.url),
+  );
   await save("media");
   await showMediaCount(tabId);
 }

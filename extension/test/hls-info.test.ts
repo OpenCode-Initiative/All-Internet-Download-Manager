@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { bestVariant, describeHls, mediaDuration, parseMaster, sameAsMaster } from "../src/hls-info.ts";
+import { bestVariant, describeHls, knownSegment, mediaDuration, parseMaster, variantOfListed } from "../src/hls-info.ts";
 import { mediaTags } from "../src/format.ts";
 import { t } from "../src/i18n.ts";
 
@@ -38,10 +38,10 @@ test("tags a file only with a media extension", () => {
   expect(mediaTags({ ...file, name: "clip.mkv", mime: "video/mp4" })).toEqual(["MKV"]);
 });
 
-test("the best variant of a listed master is the same download", async () => {
+test("variants of a listed master and read segments are the same download", async () => {
   const pages: Record<string, string> = {
     "https://cdn.test/v/master.m3u8": master,
-    "https://cdn.test/v/hd/index.m3u8": "#EXTM3U\n#EXTINF:10,\na.ts\n",
+    "https://cdn.test/v/hd/index.m3u8": "#EXTM3U\n#EXTINF:10,\nseg_1.mp4?k=1\n",
   };
   const original = globalThis.fetch;
   globalThis.fetch = (async (url: string) => new Response(pages[url] ?? "", { status: pages[url] ? 200 : 404 })) as typeof fetch;
@@ -52,8 +52,11 @@ test("the best variant of a listed master is the same download", async () => {
     globalThis.fetch = original;
   }
   const urls = ["https://cdn.test/v/master.m3u8?s=1", "https://cdn.test/v/hd/index.m3u8?s=2"];
-  expect(sameAsMaster("https://cdn.test/v/hd/index.m3u8?s=2", urls)).toBe(true);
-  expect(sameAsMaster("https://cdn.test/v/index-v1-a1.m3u8?t=1", urls)).toBe(false);
-  expect(sameAsMaster("https://cdn.test/v/master.m3u8?s=1", urls)).toBe(false);
-  expect(sameAsMaster("https://cdn.test/v/hd/index.m3u8", urls.slice(1))).toBe(false);
+  expect(variantOfListed("https://cdn.test/v/hd/index.m3u8?s=2", urls)).toBe(true);
+  expect(variantOfListed("https://cdn.test/v/index-v1-a1.m3u8?t=1", urls)).toBe(true);
+  expect(variantOfListed("https://cdn.test/v/master.m3u8?s=1", urls)).toBe(false);
+  expect(variantOfListed("https://cdn.test/v/hd/index.m3u8", urls.slice(1))).toBe(false);
+  expect(variantOfListed("https://other.test/v/index.m3u8", urls)).toBe(false);
+  expect(knownSegment("https://cdn.test/v/hd/seg_1.mp4?k=2")).toBe(true);
+  expect(knownSegment("https://cdn.test/v/hd/seg_2.mp4")).toBe(false);
 });
