@@ -141,11 +141,30 @@ pub async fn check_yt_dlp(path: Option<&Path>) -> Result<String> {
 
 /// Lists the qualities of the page video.
 pub async fn inspect_page(path: Option<&Path>, url: &Url) -> Result<PageInfo> {
+    match inspect_once(path, url, None).await {
+        Err(Error::YtDlp(error)) => match impersonation(&error) {
+            Some(extractor) => {
+                tracing::info!("yt-dlp hit a bot challenge, listing again with impersonation");
+                inspect_once(path, url, Some(&extractor)).await
+            }
+            None => Err(Error::YtDlp(error)),
+        },
+        result => result,
+    }
+}
+
+async fn inspect_once(path: Option<&Path>, url: &Url, extractor: Option<&str>) -> Result<PageInfo> {
     let started = std::time::Instant::now();
-    let output = command(path)?
+    let mut command = command(path)?;
+    command
         // For a playlist, only the list (fast); "watch?v=...&list=..." is a single video.
         .args(["-J", "--no-playlist", "--flat-playlist", "--no-warnings"])
-        .args(["--playlist-end", &MAX_ENTRIES.to_string(), "--"])
+        .args(["--playlist-end", &MAX_ENTRIES.to_string()]);
+    if let Some(extractor) = extractor {
+        command.arg("--extractor-args").arg(extractor);
+    }
+    let output = command
+        .arg("--")
         .arg(url.as_str())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
@@ -326,6 +345,43 @@ pub async fn download_page(
     progress: watch::Sender<MediaProgress>,
     cancel: CancellationToken,
 ) -> Result<MediaOutcome> {
+    // The challenge stops yt-dlp while it reads the page, before any byte.
+    match download_once(&request, &progress, &cancel, None).await {
+        Err(Error::YtDlp(error)) => match impersonation(&error) {
+            Some(extractor) => {
+                tracing::info!("yt-dlp hit a bot challenge, downloading again with impersonation");
+                download_once(&request, &progress, &cancel, Some(&extractor)).await
+            }
+            None => Err(Error::YtDlp(error)),
+        },
+        result => result,
+    }
+}
+
+/// `--extractor-args` value that yt-dlp suggests after a bot challenge, such
+/// as `generic:impersonate`. It imitates a browser's connection, which needs
+/// the optional `curl_cffi` in yt-dlp. Only an extractor name is accepted.
+fn impersonation(error: &str) -> Option<String> {
+    let at = error.find("--extractor-args")?;
+    let rest = &error[at..];
+    let end = rest.find(":impersonate")?;
+    let extractor: String = rest[..end]
+        .chars()
+        .rev()
+        .take_while(|c| c.is_ascii_alphanumeric() || *c == '_')
+        .collect::<Vec<_>>()
+        .into_iter()
+        .rev()
+        .collect();
+    (!extractor.is_empty()).then(|| format!("{extractor}:impersonate"))
+}
+
+async fn download_once(
+    request: &PageRequest,
+    progress: &watch::Sender<MediaProgress>,
+    cancel: &CancellationToken,
+    extractor: Option<&str>,
+) -> Result<MediaOutcome> {
     if !valid_format(&request.format) {
         return Err(Error::InvalidOption("video format"));
     }
@@ -369,6 +425,9 @@ pub async fn download_page(
         command
             .arg("--ffmpeg-location")
             .arg(std::path::absolute(ffmpeg)?);
+    }
+    if let Some(extractor) = extractor {
+        command.arg("--extractor-args").arg(extractor);
     }
     command
         .arg("--")
@@ -690,6 +749,25 @@ mod tests {
     #[test]
     fn rejects_option_like_formats() {
         assert!(!valid_format("--exec rm"));
+    }
+
+    #[test]
+    fn impersonation_comes_only_from_the_suggestion() {
+        let challenge = "ERROR: [generic] Got HTTP Error 403 caused by Cloudflare anti-bot \
+            challenge; try again with  --extractor-args \"generic:impersonate\"";
+        assert_eq!(
+            impersonation(challenge).as_deref(),
+            Some("generic:impersonate")
+        );
+        assert_eq!(impersonation("ERROR: Unsupported URL: <url>"), None);
+        assert_eq!(
+            impersonation("ERROR: use --extractor-args \"x;rm:impersonate\""),
+            Some("rm:impersonate".into())
+        );
+        assert_eq!(
+            impersonation("ERROR: --extractor-args \":impersonate\""),
+            None
+        );
         assert!(!valid_format("best;rm"));
         assert!(valid_format("bv*[height=720]+ba/b"));
     }

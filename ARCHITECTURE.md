@@ -103,6 +103,10 @@ HTTP/3 support is still unstable and requires `--cfg reqwest_unstable`, set in
   (`<staging>/aidm-media-<id>`) and muxed with `ffmpeg`.
 - Video pages (YouTube and others) go through an external `yt-dlp` (`yt-dlp -J` to inspect,
   then a download job). The format selector is validated and the URL always goes after `--`.
+  When yt-dlp is stopped by a bot challenge and suggests `--extractor-args "<name>:impersonate"`,
+  the inspection or download runs once more with it (only an extractor name is taken from the
+  message). Impersonation needs yt-dlp's optional `curl_cffi`; without it the retry fails too
+  and its error is shown.
 - Spotify links use only Spotify metadata and look for the tracks on YouTube; Spotify audio is
   never downloaded.
 - DRM is never bypassed: protected content is refused.
