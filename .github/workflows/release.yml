@@ -245,5 +245,5 @@ jobs:
             gh release upload "v$VER" dist/* --clobber
           else
             gh release create "v$VER" dist/* --target "$SHA" \
-              --title "All Internet Download Manager $VER" --notes-file "$RUNNER_TEMP/notes.md" --latest
+              --title "v$VER - All Internet Download Manager" --notes-file "$RUNNER_TEMP/notes.md" --latest
           fi
