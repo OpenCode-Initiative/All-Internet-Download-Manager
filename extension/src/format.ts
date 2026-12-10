@@ -1,5 +1,6 @@
 import { t, uiLanguage } from "./i18n.ts";
 import type { MediaItem } from "./state.ts";
+import { extension, isMediaExtension, mimeType, urlFileName } from "./classify.ts";
 
 export function formatSize(bytes: number): string {
   const units = ["B", "KB", "MB", "GB", "TB"];
@@ -50,8 +51,10 @@ export function mediaTags(media: MediaItem): string[] {
   const audio = media.kind === "audio" || /audio/i.test(media.name);
   let format = audio ? "M4A" : "MP4";
   if (media.type === "file") {
-    const ext = /\.([a-z0-9]{2,4})$/i.exec(media.name)?.[1];
-    format = (ext ?? media.mime.split("/")[1]?.split(/[;+]/)[0] ?? t("tagFile")).toUpperCase();
+    // The name may be a page title such as "example.com": only a media extension counts.
+    const ext = [media.name, urlFileName(media.url)].map(extension).find(isMediaExtension);
+    const mime = /^(video|audio)\/([a-z0-9-]+)/.exec(mimeType(media.mime))?.[2];
+    format = (ext ?? mime ?? t("tagFile")).toUpperCase();
   }
   if (audio) return [format, t("tagAudio")];
   return media.height ? [`${media.height}p`, format] : [format];

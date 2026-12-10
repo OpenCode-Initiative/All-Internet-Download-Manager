@@ -59,6 +59,9 @@ pub struct Behavior {
     pub etag_after: Option<(usize, &'static str)>,
     /// Target of `/redirect`.
     pub redirect: Option<String>,
+    /// Each `/redirect` hands out a new `token` in the query of its target, and
+    /// a token serves this many requests. Other requests get 403.
+    pub token_uses: Option<usize>,
     pub alt_svc: Option<String>,
     /// Omits `Content-Length`.
     pub unknown_size: bool,
@@ -80,6 +83,8 @@ struct Shared {
     rejected: AtomicUsize,
     connections: AtomicUsize,
     refused: AtomicUsize,
+    /// Requests served by each token handed out by `/redirect`.
+    tokens: Mutex<Vec<usize>>,
 }
 
 pub struct Server {
@@ -332,7 +337,25 @@ fn respond<T>(shared: &Arc<Shared>, pace: &Pace, request: &Request<T>) -> Respon
     if request.uri().path() == "/redirect"
         && let Some(target) = &behavior.redirect
     {
-        return empty(StatusCode::FOUND, header::LOCATION, target);
+        if behavior.token_uses.is_none() {
+            return empty(StatusCode::FOUND, header::LOCATION, target);
+        }
+        let mut tokens = shared.tokens.lock().unwrap();
+        tokens.push(0);
+        let target = format!("{target}?token={}", tokens.len() - 1);
+        return empty(StatusCode::FOUND, header::LOCATION, &target);
+    }
+    if let Some(uses) = behavior.token_uses {
+        let token = request
+            .uri()
+            .query()
+            .and_then(|query| query.strip_prefix("token="))
+            .and_then(|token| token.parse::<usize>().ok());
+        let mut tokens = shared.tokens.lock().unwrap();
+        match token.and_then(|token| tokens.get_mut(token)) {
+            Some(used) if *used < uses => *used += 1,
+            _ => return empty(StatusCode::FORBIDDEN, header::CONTENT_LENGTH, "0"),
+        }
     }
 
     let slot = Slot::new(shared.clone());

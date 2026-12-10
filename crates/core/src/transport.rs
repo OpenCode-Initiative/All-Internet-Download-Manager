@@ -314,6 +314,24 @@ impl HttpClient {
         Err(Error::InvalidResponse("too many redirects"))
     }
 
+    /// Request straight to `target`, an address that `from` redirected to. It
+    /// carries only what `get` would have carried along those redirects.
+    pub(crate) async fn get_redirected(
+        &self,
+        route: Route,
+        connection: usize,
+        from: &Url,
+        target: &Url,
+        headers: HeaderMap,
+        auth: Option<&(String, String)>,
+    ) -> Result<Response> {
+        if target.origin() == from.origin() {
+            return self.get(route, connection, target, headers, auth).await;
+        }
+        let headers = public_headers(&headers, target);
+        self.get(route, connection, target, headers, None).await
+    }
+
     /// A single request, without following redirects.
     async fn send(
         &self,

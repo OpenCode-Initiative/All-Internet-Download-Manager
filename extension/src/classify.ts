@@ -100,6 +100,12 @@ export function mimeType(value: string | undefined): string {
   return (value ?? "").split(";")[0]!.trim().toLowerCase();
 }
 
+/** Extension of an audio or video file (not a playlist or manifest). */
+export function isMediaExtension(ext: string): boolean {
+  const kind = BY_EXTENSION.get(ext);
+  return (kind === "video" || kind === "audio") && ext !== "m3u8" && ext !== "mpd";
+}
+
 export function extension(name: string | undefined): string {
   return /\.([a-z0-9]{1,10})$/i.exec(name ?? "")?.[1]?.toLowerCase() ?? "";
 }

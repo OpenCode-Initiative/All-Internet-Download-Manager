@@ -122,6 +122,9 @@ struct Job {
     context: Arc<Context>,
     identity: Identity,
     routes: Vec<Route>,
+    /// Where the redirects of the request URL lead. Segments go straight to it,
+    /// with the token it may carry; refused, it is fetched again.
+    target: Mutex<Url>,
     file: Arc<OutputFile>,
     plan: Mutex<Plan>,
 }
@@ -203,6 +206,7 @@ pub async fn download(
             let resumed = downloaded(planner.segments());
             let job = Arc::new(Job {
                 routes: context.client.routes(&url, many),
+                target: Mutex::new(url),
                 context: context.clone(),
                 identity,
                 file: file.clone(),
@@ -487,7 +491,7 @@ async fn fetch(job: &Job, segment: &Segment, route: Route, index: usize) -> Resu
         headers.insert(header::IF_RANGE, header_value(validator)?);
     }
 
-    let response = check_status(send(context, route, index, headers).await?)?;
+    let response = check_status(send_segment(job, route, index, headers).await?)?;
     validate_range(&response, segment, &job.identity)?;
     let version = response.version();
     context.progress.send_modify(|p| p.version = Some(version));
@@ -617,6 +621,53 @@ async fn stream_once(context: &Context, file: &Arc<OutputFile>, response: Respon
             };
         }
     }
+}
+
+/// First straight to where the redirects led: repeating them for every segment
+/// would hit the original URL once per connection, which some servers refuse.
+/// If that address is refused (an expired token, for example), asks the request
+/// URL again and keeps the new address for all segments.
+async fn send_segment(
+    job: &Job,
+    route: Route,
+    index: usize,
+    headers: HeaderMap,
+) -> Result<Response> {
+    let context = &job.context;
+    let request = &context.request;
+    let target = job.target.lock().unwrap().clone();
+    if target != request.url {
+        let response = context.client.get_redirected(
+            route,
+            index,
+            &request.url,
+            &target,
+            headers.clone(),
+            request.auth.as_ref(),
+        );
+        let response = tokio::select! {
+            biased;
+            () = context.stop.cancelled() => return Err(Error::Cancelled),
+            response = response => response?,
+        };
+        if !refused(response.status()) {
+            return Ok(response);
+        }
+        tracing::debug!(status = %response.status(), "redirect target refused, asking again");
+    }
+    let response = send(context, route, index, headers).await?;
+    if response.status().is_success() {
+        *job.target.lock().unwrap() = response.url().clone();
+    }
+    Ok(response)
+}
+
+/// Answers that a fresh pass through the request URL may fix.
+fn refused(status: StatusCode) -> bool {
+    matches!(
+        status,
+        StatusCode::UNAUTHORIZED | StatusCode::FORBIDDEN | StatusCode::NOT_FOUND | StatusCode::GONE
+    )
 }
 
 async fn send(
