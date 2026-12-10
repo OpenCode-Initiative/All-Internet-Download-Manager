@@ -83,7 +83,8 @@ version of each release is computed automatically from the commits since the las
 
 ## CI and releases
 
-- CI (`.github/workflows/ci.yml`) runs **only on pull requests against `main`**: commit lint,
+- CI (`.github/workflows/ci.yml`) runs on pull requests against `main` and after every merge
+  into `main` (that run also refreshes the build cache that PRs reuse): commit lint (PRs only),
   `rustfmt`, `clippy`, tests on Ubuntu, Windows and macOS, the extension (check, test, build),
   `cargo-deny`, `cargo-audit`, `shellcheck` and `actionlint`. It publishes nothing.
 - Only the merge of a PR into `main` creates a release: `.github/workflows/release.yml` builds
