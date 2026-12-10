@@ -124,11 +124,13 @@ bun run build
 
 ### CI and release
 
-- **CI** (`.github/workflows/ci.yml`) runs only on pull requests to `main`: Conventional Commits
-  check, fmt, clippy, tests on Ubuntu, Windows and macOS, extension (bun), `cargo deny`,
+- **CI** (`.github/workflows/ci.yml`) runs on pull requests to `main` and on every push to
+  `main`: Conventional Commits check (PRs only), fmt, clippy, tests on Ubuntu, Windows and macOS, extension (bun), `cargo deny`,
   `cargo audit`, shellcheck and actionlint. Linux Tauri libraries come from
   `ci/linux-deps.sh`. `aidm-media` tests run through `ci/test-media.sh`, which retries serially
-  because some integration tests are flaky in parallel on Linux.
+  because some integration tests are flaky in parallel on Linux. Only the push run on `main`
+  saves the Rust cache (`save-if`); PRs restore it and save nothing, so every new PR starts
+  with a warm cache and the repository stays under the cache size limit.
 - **Release** (`.github/workflows/release.yml`): on every push to `main` (unless the message
   has `[skip release]`), computes the version from the commits since the last tag, applies it
   with `ci/release/set-version.sh`, builds `.deb`, AppImage, NSIS, `.dmg` (arm64 and x86_64),

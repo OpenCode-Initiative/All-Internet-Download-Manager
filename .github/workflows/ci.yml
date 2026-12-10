@@ -1,8 +1,12 @@
 name: CI
 
-# Test-only pipeline. It runs only on pull requests open against main: it
-# lints, builds and tests everything, but publishes nothing. Releases come only
-# from the merge of a PR into main (see release.yml).
+# Test-only pipeline: it lints, builds and tests everything, but publishes
+# nothing. Releases come only from the merge of a PR into main (see release.yml).
+# It runs on pull requests against main and on every push to main. The push run
+# tests the merged code and is the only one that saves the Rust cache: GitHub
+# shares caches from main with every PR, while a PR's own cache is visible only
+# to that PR. PRs restore it and save nothing, which keeps the repository under
+# its cache size limit.
 #
 # Do not set a global RUSTFLAGS here: it would replace the
 # `--cfg reqwest_unstable` that .cargo/config.toml sets for HTTP/3.
@@ -11,10 +15,12 @@ on:
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
 
 concurrency:
-  group: ci-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -29,6 +35,7 @@ env:
 jobs:
   lint:
     name: Conventional Commits
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -65,6 +72,8 @@ jobs:
         with:
           components: clippy
       - uses: Swatinem/rust-cache@v2
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - run: cargo clippy --workspace --all-targets -- -D warnings
 
   test:
@@ -83,6 +92,8 @@ jobs:
         run: bash ci/linux-deps.sh
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: Tests (everything but aidm-media)
         run: cargo test --workspace --exclude aidm-media
       # aidm-media integration tests are flaky when run in parallel on Linux;

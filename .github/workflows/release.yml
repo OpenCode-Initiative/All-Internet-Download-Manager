@@ -70,8 +70,11 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           key: release-linux
-      - name: tauri-cli
-        run: cargo install tauri-cli --version "^2" --locked
+      # Prebuilt binary from the Tauri release (cargo-binstall); it builds from
+      # source only when no binary matches the platform.
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: tauri-cli@2
       - name: .deb and .AppImage
         run: sh scripts/bundle.sh --bundles deb,appimage
       - name: Release file names
@@ -106,8 +109,11 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           key: release-windows
-      - name: tauri-cli
-        run: cargo install tauri-cli --version "^2" --locked
+      # Prebuilt binary from the Tauri release (cargo-binstall); it builds from
+      # source only when no binary matches the platform.
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: tauri-cli@2
       - name: NSIS installer
         shell: pwsh
         run: ./scripts/bundle.ps1 --bundles nsis
@@ -147,8 +153,11 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           key: release-macos-${{ matrix.arch }}
-      - name: tauri-cli
-        run: cargo install tauri-cli --version "^2" --locked
+      # Prebuilt binary from the Tauri release (cargo-binstall); it builds from
+      # source only when no binary matches the platform.
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: tauri-cli@2
       - name: .dmg
         run: sh scripts/bundle.sh --bundles dmg
       - name: Release file names
