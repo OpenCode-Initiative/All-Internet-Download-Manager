@@ -64,7 +64,7 @@ Abra `AIDM-<versão>-macos-arm64.dmg` (Apple Silicon) ou `...-macos-x86_64.dmg` 
 A extensão ainda não está nas lojas. Baixe `AIDM-<versão>-extension-chromium.zip` ou `AIDM-<versão>-extension-firefox.zip` na release e descompacte.
 
 - **Chrome, Edge, Brave e outros Chromium (123 ou mais recente):** abra `chrome://extensions` (ou `edge://extensions`), ligue o "Modo do desenvolvedor", clique em "Carregar sem compactação" e escolha a pasta descompactada. Mantenha a pasta: o navegador carrega a extensão dali.
-- **Firefox (128 ou mais recente):** abra `about:debugging#/runtime/this-firefox`, clique em "Carregar extensão temporária" e escolha o `manifest.json` da pasta descompactada. O Firefox remove extensões temporárias ao fechar, até a extensão ser publicada e assinada.
+- **Firefox (140 ou mais recente):** abra `about:debugging#/runtime/this-firefox`, clique em "Carregar extensão temporária" e escolha o `manifest.json` da pasta descompactada. O Firefox remove extensões temporárias ao fechar, até a extensão ser publicada e assinada.
 
 A extensão fala com o aplicativo por Native Messaging (host `com.aidm.host`). Os instaladores fazem o registro; para conferir, use `aidm-native-host status` (no Linux, `--system` mostra o registro do `.deb`).
 

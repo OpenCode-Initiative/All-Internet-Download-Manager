@@ -56,7 +56,14 @@ export const manifests = {
     ...common,
     background: { scripts: ["background.js"] },
     browser_specific_settings: {
-      gecko: { id: ids.firefox, strict_min_version: "128.0" },
+      gecko: {
+        id: ids.firefox,
+        strict_min_version: "140.0",
+        // Required by addons.mozilla.org. The data goes only to the AIDM app on the same computer.
+        data_collection_permissions: {
+          required: ["authenticationInfo", "browsingActivity", "websiteContent"],
+        },
+      },
     },
   },
 };
