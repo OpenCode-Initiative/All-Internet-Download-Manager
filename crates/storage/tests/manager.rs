@@ -144,9 +144,10 @@ async fn serve(mut stream: impl AsyncRead + AsyncWrite + Unpin, log: Arc<Mutex<L
         if stream.write_all(response.as_bytes()).await.is_err() {
             return;
         }
-        let body = content(size);
-        for block in body[start..=last].chunks(BLOCK) {
-            if stream.write_all(block).await.is_err() {
+        // Built block by block: the large files never sit whole in memory.
+        for from in (start..=last).step_by(BLOCK) {
+            let block: Vec<u8> = (from..(from + BLOCK).min(last + 1)).map(byte).collect();
+            if stream.write_all(&block).await.is_err() {
                 return;
             }
             log.lock().unwrap().sent += block.len() as u64;
@@ -157,8 +158,12 @@ async fn serve(mut stream: impl AsyncRead + AsyncWrite + Unpin, log: Arc<Mutex<L
     }
 }
 
+fn byte(i: usize) -> u8 {
+    (i * 31 + i / 251) as u8
+}
+
 fn content(size: usize) -> Vec<u8> {
-    (0..size).map(|i| (i * 31 + i / 251) as u8).collect()
+    (0..size).map(byte).collect()
 }
 
 struct Bench {
@@ -1152,10 +1157,12 @@ fn assert_limited(speed: u64, limit: u64) {
     assert!((limit / 2..limit * 3 / 2).contains(&speed), "{speed} B/s");
 }
 
+/// The files are large enough that no download finishes while uncapped: at most 8 connections
+/// of one 16 KiB block per 5 ms each, for the ~8 s a download runs without a cap in a test.
 async fn add_running(manager: &Manager, bench: &Bench, names: [&str; 2]) -> [i64; 2] {
     let mut ids = [0; 2];
     for (id, name) in ids.iter_mut().zip(names) {
-        let url = bench.server.url(64 * MIB, 5, name);
+        let url = bench.server.url(512 * MIB, 5, name);
         *id = add(manager, new(url)).await.id;
         wait_bytes(manager, *id, 1).await;
     }
