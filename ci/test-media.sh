@@ -9,7 +9,8 @@ set -uo pipefail
 for i in 1 2 3; do
   extra=()
   [ "$i" -gt 1 ] && extra=(-- --test-threads=1)
-  if cargo test -p aidm-media "$@" "${extra[@]}"; then
+  # ${extra[@]+...}: bash 3.2 (macOS) treats an empty array as unbound under set -u.
+  if cargo test -p aidm-media "$@" ${extra[@]+"${extra[@]}"}; then
     if [ "$i" -gt 1 ]; then
       msg="aidm-media tests passed only on attempt $i, run serially (flaky when run in parallel)"
       echo "::warning::$msg"
