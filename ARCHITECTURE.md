@@ -87,6 +87,11 @@ HTTP/3 support is still unstable and requires `--cfg reqwest_unstable`, set in
 - Expiring links can be replaced by a new URL without losing progress.
 - File names from servers are sanitized (paths, Windows reserved names, duplicates).
 - Credentials and custom headers are never forwarded to another origin on redirects.
+- Segments go straight to the address the probe was redirected to, with the same headers the
+  redirect would carry. Repeating the redirect for every connection hits the original URL once
+  per segment, which some servers refuse. If that address is refused (`401`, `403`, `404` or
+  `410`, such as an expired token), the segment asks the original URL again and every segment
+  continues with the new address.
 - URLs, headers, file names and extension messages are untrusted input; errors do not expose
   URLs.
 - The IPC answers `Ok` only after the download is saved, because the browser then discards

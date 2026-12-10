@@ -638,6 +638,55 @@ async fn redirect_in_same_origin_keeps_credentials() {
     }
 }
 
+/// Repeating the redirect for every segment would hit the original URL once per
+/// connection, which some servers refuse.
+#[tokio::test(flavor = "multi_thread")]
+async fn segments_go_straight_to_the_redirect_target() {
+    let mut behavior = file(4 * MIB);
+    behavior.redirect = Some("/final.bin".into());
+    let server = Server::start(Protocol::Plain, behavior).await;
+    let directory = TempDir::new().unwrap();
+    let mut request = request(&server, &directory);
+    request.url = server.url("/redirect").parse().unwrap();
+    request.connections = 8;
+    let outcome = run(client(&server, ProtocolMode::Auto), request)
+        .await
+        .unwrap();
+    assert_content(&outcome.path, &server.behavior().content);
+    let seen = server.seen();
+    assert_eq!(
+        seen.iter().filter(|seen| seen.path == "/redirect").count(),
+        1
+    );
+    assert!(seen.iter().filter(|seen| seen.path == "/final.bin").count() > 2);
+}
+
+/// The address the redirect led to stops working (an expired token): the
+/// segments ask the original URL again and continue with the new address.
+#[tokio::test(flavor = "multi_thread")]
+async fn refused_redirect_target_is_fetched_again() {
+    let mut behavior = file(4 * MIB);
+    behavior.redirect = Some("/final.bin".into());
+    behavior.token_uses = Some(3);
+    let server = Server::start(Protocol::Plain, behavior).await;
+    let directory = TempDir::new().unwrap();
+    let mut request = request(&server, &directory);
+    request.url = server.url("/redirect").parse().unwrap();
+    request.connections = 4;
+    let outcome = run(client(&server, ProtocolMode::Auto), request)
+        .await
+        .unwrap();
+    assert_content(&outcome.path, &server.behavior().content);
+    assert!(
+        server
+            .seen()
+            .iter()
+            .filter(|seen| seen.path == "/redirect")
+            .count()
+            > 1
+    );
+}
+
 #[tokio::test(flavor = "multi_thread")]
 async fn rejects_bad_redirects() {
     for (target, requests) in [("/redirect", 11), ("file:///etc/passwd", 1)] {
