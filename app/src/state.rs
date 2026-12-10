@@ -24,6 +24,8 @@ pub struct Prefs {
     pub confirm_page: bool,
     /// Thumbnails of the recent downloads in the tray menu.
     pub tray_thumbnails: bool,
+    /// Interface language: "auto" (follows the system), "en" or "pt-BR".
+    pub language: String,
 }
 
 impl Default for Prefs {
@@ -35,6 +37,7 @@ impl Default for Prefs {
             minimize_to_tray: true,
             confirm_page: true,
             tray_thumbnails: true,
+            language: "auto".to_owned(),
         }
     }
 }
@@ -108,6 +111,7 @@ impl AppState {
             .ok()
             .and_then(|data| serde_json::from_slice::<Prefs>(&data).ok())
             .unwrap_or_default();
+        crate::i18n::set_language(&loaded.language);
         if let Ok(mut prefs) = self.prefs.lock() {
             *prefs = loaded;
         }
@@ -121,10 +125,11 @@ impl AppState {
             std::fs::write(&temporary, data).map_err(|e| e.to_string())?;
             std::fs::rename(&temporary, path).map_err(|e| e.to_string())?;
         }
+        crate::i18n::set_language(&new.language);
         if let Ok(mut prefs) = self.prefs.lock() {
             *prefs = new;
         }
-        // The thumbnails preference changes the tray menu.
+        // The thumbnails and language preferences change the tray menu.
         crate::tray::refresh();
         Ok(())
     }

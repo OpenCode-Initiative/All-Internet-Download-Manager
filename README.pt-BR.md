@@ -17,7 +17,7 @@ Gerenciador de downloads livre e de código aberto, escrito em Rust, para Window
 - **Proxy e certificados:** proxy do sistema, conexão direta ou proxy manual HTTP, HTTPS e SOCKS5, certificados raiz extras e User-Agent configurável.
 - **Linha de comando (`aidm-cli`):** o motor de download sem a interface.
 - **Privacidade:** sem telemetria e sem conta. Senhas ficam no cofre do sistema operacional; cookies, senhas e tokens nunca vão para os logs.
-- **Idiomas:** o aplicativo e a extensão estão em inglês e português do Brasil, conforme o idioma do sistema (aplicativo) ou do navegador (extensão).
+- **Idiomas:** o aplicativo e a extensão estão em inglês e português do Brasil. O aplicativo segue o idioma do sistema ou o escolhido em Configurações, Geral; a extensão segue o idioma do navegador.
 
 O AIDM não contorna DRM. Conteúdo protegido (Netflix, áudio do Spotify, Deezer, Apple Music, Tidal e parecidos) é recusado.
 

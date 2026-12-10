@@ -36,8 +36,9 @@ extension.
 - **Command line (`aidm-cli`):** the download engine without the GUI.
 - **Privacy:** no telemetry and no account. Passwords are stored in the operating system
   keychain; cookies, passwords and tokens never go to logs.
-- **Languages:** the app and the extension are in English and Brazilian Portuguese, following
-  the language of the system (app) or of the browser (extension).
+- **Languages:** the app and the extension are in English and Brazilian Portuguese. The app
+  follows the system language or the one chosen in Settings, General; the extension follows the
+  browser language.
 
 AIDM does not bypass DRM. Protected content (Netflix, Spotify audio, Deezer, Apple Music, Tidal
 and similar) is refused.

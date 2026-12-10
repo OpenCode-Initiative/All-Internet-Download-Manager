@@ -317,16 +317,34 @@ const PT_BR = {
   "default|Programs": "Programas",
   "default|Group": "Grupo",
 
+  // Language
+  "Language": "Idioma",
+  "Automatic (system)": "Automático (sistema)",
+
   // Events and banners
   "Credential vault unavailable: {error}": "Cofre de credenciais indisponível: {error}",
   "Error saving the list: {error}": "Erro ao gravar a lista: {error}",
   "Copied link: {url}": "Link copiado: {url}",
 };
 
-// Portuguese for any "pt" locale (pt-BR, pt-PT, pt); English otherwise.
-// WebKitGTK derives navigator.language from the process locale (LANG/LANGUAGE),
-// WebView2 and WKWebView from the system language.
-const LANG = /^pt\b/i.test(navigator.language ?? "") ? "pt-BR" : "en";
+// The "language" preference ("auto", "en" or "pt-BR") is mirrored in
+// localStorage, so the page can be translated before anything else loads.
+// On "auto": Portuguese for any "pt" locale (pt-BR, pt-PT, pt), English
+// otherwise. WebKitGTK derives navigator.language from the process locale
+// (LANG/LANGUAGE), WebView2 and WKWebView from the system language.
+const LANGUAGE_KEY = "aidm.language";
+const LANGUAGE_CHOICE = localStorage.getItem(LANGUAGE_KEY) ?? "auto";
+const LANG = LANGUAGE_CHOICE === "en" || LANGUAGE_CHOICE === "pt-BR"
+  ? LANGUAGE_CHOICE
+  : /^pt\b/i.test(navigator.language ?? "") ? "pt-BR" : "en";
+
+/** Applies the saved preference: reloads the page when the language changed. */
+function syncLanguage(language) {
+  const wanted = language === "en" || language === "pt-BR" ? language : "auto";
+  if (wanted === LANGUAGE_CHOICE) return;
+  localStorage.setItem(LANGUAGE_KEY, wanted);
+  location.reload();
+}
 const LOCALE = LANG === "pt-BR" ? "pt-BR" : "en-US";
 
 function interpolate(text, vars) {

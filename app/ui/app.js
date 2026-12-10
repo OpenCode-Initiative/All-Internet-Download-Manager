@@ -1869,6 +1869,8 @@ async function generalTab(root) {
   const confirmPage = h("input", { type: "checkbox", checked: prefs.confirmPage ?? true });
   const trayThumbnails = h("input", { type: "checkbox", checked: prefs.trayThumbnails ?? true });
   const start = h("input", { type: "checkbox", checked: autostart });
+  // Language names stay in their own language.
+  const language = select_([["auto", t("Automatic (system)")], ["en", "English"], ["pt-BR", "Português (Brasil)"]], prefs.language ?? "auto");
   const status = h("span", { class: "hint" });
   const save = async () => {
     const tempDir = tempMode.value === "fixed" ? optionalText(tempFolder.input.value) : null;
@@ -1901,11 +1903,13 @@ async function generalTab(root) {
       return false;
     });
     if (!saved) return;
-    await call("save_prefs", { prefs: { notifications: notifications.checked, clipboard: clipboard.checked, closeToTray: tray.checked, minimizeToTray: minimize.checked, confirmPage: confirmPage.checked, trayThumbnails: trayThumbnails.checked } });
+    await call("save_prefs", { prefs: { notifications: notifications.checked, clipboard: clipboard.checked, closeToTray: tray.checked, minimizeToTray: minimize.checked, confirmPage: confirmPage.checked, trayThumbnails: trayThumbnails.checked, language: language.value } });
     if (start.checked !== autostart) await call("set_autostart", { enabled: start.checked });
     status.textContent = t("Saved.");
+    syncLanguage(language.value);
   };
   fill(root,
+    field(t("Language"), language),
     folder.row,
     field(t("Temporary files while downloading"), tempMode),
     tempFolder.row,
@@ -2749,3 +2753,5 @@ listen("aidm://open-add", (e) => {
 });
 
 reload().catch(() => {});
+// The language may have changed elsewhere (settings import, another window).
+call("prefs").then((prefs) => syncLanguage(prefs?.language)).catch(() => {});

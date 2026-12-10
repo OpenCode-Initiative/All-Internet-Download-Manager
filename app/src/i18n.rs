@@ -1,12 +1,41 @@
 //! Language of the native texts (tray menu, notifications, dialogs).
-//! Brazilian Portuguese when the system locale is Portuguese, English
-//! otherwise. Only the POSIX locale variables are read; without them (the
-//! usual case on Windows and macOS) the texts are in English.
+//! The `language` preference picks English or Brazilian Portuguese; on
+//! "auto" it follows the system: Portuguese when the locale is Portuguese,
+//! English otherwise. Only the POSIX locale variables are read; without them
+//! (the usual case on Windows and macOS) "auto" means English.
 
 use std::sync::OnceLock;
+use std::sync::atomic::{AtomicU8, Ordering};
+
+const AUTO: u8 = 0;
+const ENGLISH: u8 = 1;
+const PORTUGUESE: u8 = 2;
+
+static CHOICE: AtomicU8 = AtomicU8::new(AUTO);
+
+/// Applies the `language` preference: "en", "pt-BR" or anything else for auto.
+pub fn set_language(language: &str) {
+    CHOICE.store(choice(language), Ordering::Relaxed);
+}
+
+fn choice(language: &str) -> u8 {
+    match language {
+        "en" => ENGLISH,
+        "pt-BR" => PORTUGUESE,
+        _ => AUTO,
+    }
+}
 
 /// Whether native texts should be in Portuguese.
 pub fn pt() -> bool {
+    match CHOICE.load(Ordering::Relaxed) {
+        ENGLISH => false,
+        PORTUGUESE => true,
+        _ => system_pt(),
+    }
+}
+
+fn system_pt() -> bool {
     static PT: OnceLock<bool> = OnceLock::new();
     *PT.get_or_init(|| is_pt(|key| std::env::var(key).ok()))
 }
@@ -27,7 +56,16 @@ fn is_pt(var: impl Fn(&str) -> Option<String>) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::is_pt;
+    use super::{AUTO, ENGLISH, PORTUGUESE, choice, is_pt};
+
+    #[test]
+    fn reads_the_preference() {
+        assert_eq!(choice("en"), ENGLISH);
+        assert_eq!(choice("pt-BR"), PORTUGUESE);
+        assert_eq!(choice("auto"), AUTO);
+        assert_eq!(choice(""), AUTO);
+        assert_eq!(choice("fr"), AUTO);
+    }
 
     fn env(pairs: &[(&str, &str)]) -> impl Fn(&str) -> Option<String> {
         let pairs: Vec<(String, String)> = pairs
