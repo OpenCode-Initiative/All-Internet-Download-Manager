@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { bestVariant, mediaDuration, parseMaster } from "../src/hls-info.ts";
+import { bestVariant, describeHls, mediaDuration, parseMaster, sameAsMaster } from "../src/hls-info.ts";
 import { mediaTags } from "../src/format.ts";
 import { t } from "../src/i18n.ts";
 
@@ -36,4 +36,24 @@ test("tags a file only with a media extension", () => {
   expect(mediaTags({ ...file, mime: "video/mp4" })).toEqual(["MP4"]);
   expect(mediaTags({ ...file, url: "https://x.test/v/clip.webm?t=1" })).toEqual(["WEBM"]);
   expect(mediaTags({ ...file, name: "clip.mkv", mime: "video/mp4" })).toEqual(["MKV"]);
+});
+
+test("the best variant of a listed master is the same download", async () => {
+  const pages: Record<string, string> = {
+    "https://cdn.test/v/master.m3u8": master,
+    "https://cdn.test/v/hd/index.m3u8": "#EXTM3U\n#EXTINF:10,\na.ts\n",
+  };
+  const original = globalThis.fetch;
+  globalThis.fetch = (async (url: string) => new Response(pages[url] ?? "", { status: pages[url] ? 200 : 404 })) as typeof fetch;
+  try {
+    const item = { url: "https://cdn.test/v/master.m3u8", type: "hls", kind: "video", name: "master.m3u8", mime: "", withOrigin: false } as const;
+    expect(await describeHls(item)).toEqual({ height: 720, size: 3125000 });
+  } finally {
+    globalThis.fetch = original;
+  }
+  const urls = ["https://cdn.test/v/master.m3u8?s=1", "https://cdn.test/v/hd/index.m3u8?s=2"];
+  expect(sameAsMaster("https://cdn.test/v/hd/index.m3u8?s=2", urls)).toBe(true);
+  expect(sameAsMaster("https://cdn.test/v/index-v1-a1.m3u8?t=1", urls)).toBe(false);
+  expect(sameAsMaster("https://cdn.test/v/master.m3u8?s=1", urls)).toBe(false);
+  expect(sameAsMaster("https://cdn.test/v/hd/index.m3u8", urls.slice(1))).toBe(false);
 });

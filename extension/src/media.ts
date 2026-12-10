@@ -1,5 +1,5 @@
 // Media detected per tab, only by reading response headers.
-import { describeHls } from "./hls-info.ts";
+import { describeHls, sameAsMaster } from "./hls-info.ts";
 import {
   classify,
   dispositionName,
@@ -99,7 +99,11 @@ async function describe(tabId: number, url: string): Promise<void> {
       Object.assign(other, more);
     }
   }
+  const list = state.media[tabId] ?? [];
+  const urls = list.filter((entry) => entry.type === "hls").map((entry) => entry.url);
+  state.media[tabId] = list.filter((entry) => entry.type !== "hls" || !sameAsMaster(entry.url, urls));
   await save("media");
+  await showMediaCount(tabId);
 }
 
 /** Media played by a <video> or <audio> element, reported by the content script. */

@@ -11,6 +11,17 @@ const MAX_TEXT = 2_000_000;
 /** Qualities seen in master playlists, keyed by variant URL without the query. */
 const known = new Map<string, Variant>();
 const key = (url: string) => url.split(/[?#]/)[0]!;
+/** Best variant of each master playlist read, keyed like `known`, with the master's key. */
+const bestOf = new Map<string, string>();
+
+/**
+ * A variant playlist that is the best quality of a master in `urls`: downloading
+ * either gives the same file, so only the master is listed.
+ */
+export function sameAsMaster(url: string, urls: string[]): boolean {
+  const master = bestOf.get(key(url));
+  return master !== undefined && master !== key(url) && urls.some((other) => key(other) === master);
+}
 
 /** Variants of a master playlist; empty for a media playlist. */
 export function parseMaster(text: string, base: string): Variant[] {
@@ -61,6 +72,7 @@ export async function describeHls(item: MediaItem): Promise<Partial<MediaItem>> 
   if (variants.length > 0) {
     for (const variant of variants) known.set(key(variant.url), variant);
     const best = bestVariant(variants)!;
+    bestOf.set(key(best.url), key(item.url));
     const playlist = await text(best.url);
     const duration = playlist ? mediaDuration(playlist) : 0;
     return {
