@@ -58,7 +58,7 @@ Honest status as of December 2026:
 
 ## Install
 
-Download the files from the [Releases](https://github.com/brmorillo/all-internet-download-manager/releases)
+Download the files from the [Releases](https://github.com/OpenCode-Initiative/All-Internet-Download-Manager/releases)
 page and check them against `SHA256SUMS.txt`. The installers are not code-signed yet.
 
 ### Windows

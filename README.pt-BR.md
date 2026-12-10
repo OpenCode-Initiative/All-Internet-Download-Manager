@@ -37,7 +37,7 @@ Situação honesta em dezembro de 2026:
 
 ## Instalação
 
-Baixe os arquivos na página de [Releases](https://github.com/brmorillo/all-internet-download-manager/releases) e confira-os com o `SHA256SUMS.txt`. Os instaladores ainda não são assinados.
+Baixe os arquivos na página de [Releases](https://github.com/OpenCode-Initiative/All-Internet-Download-Manager/releases) e confira-os com o `SHA256SUMS.txt`. Os instaladores ainda não são assinados.
 
 ### Windows
 

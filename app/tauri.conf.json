@@ -37,7 +37,7 @@
     "externalBin": [],
     "category": "Utility",
     "license": "Apache-2.0",
-    "homepage": "https://github.com/brmorillo/all-internet-download-manager",
+    "homepage": "https://github.com/OpenCode-Initiative/All-Internet-Download-Manager",
     "shortDescription": "Download manager",
     "longDescription": "Download manager with segmented downloads, queues, HLS and DASH media and browser integration."
   }

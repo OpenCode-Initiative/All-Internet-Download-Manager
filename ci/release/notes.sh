@@ -41,5 +41,5 @@ out feat "Features"
 out fix "Bug fixes"
 out perf "Performance"
 out other "Other changes"
-[ -n "$LAST" ] && echo "Full diff: https://github.com/${GITHUB_REPOSITORY:-brmorillo/all-internet-download-manager}/compare/v$LAST...v$VER"
+[ -n "$LAST" ] && echo "Full diff: https://github.com/${GITHUB_REPOSITORY:-OpenCode-Initiative/All-Internet-Download-Manager}/compare/v$LAST...v$VER"
 exit 0
