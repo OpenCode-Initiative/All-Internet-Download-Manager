@@ -1153,8 +1153,12 @@ async fn speed(manager: &Manager, ids: &[i64]) -> u64 {
     ((total().await - before) as f64 / start.elapsed().as_secs_f64()) as u64
 }
 
+/// Up to twice the cap: on Windows, a write far into the preallocated file waits while NTFS
+/// zero-fills the gap, and the download catches up in a burst inside the measured window.
+/// Uncapped downloads still run several times faster than this bound.
+#[track_caller]
 fn assert_limited(speed: u64, limit: u64) {
-    assert!((limit / 2..limit * 3 / 2).contains(&speed), "{speed} B/s");
+    assert!((limit / 2..limit * 2).contains(&speed), "{speed} B/s");
 }
 
 /// The files are large enough that no download finishes while uncapped: at most 8 connections
