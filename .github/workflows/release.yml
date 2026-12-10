@@ -59,6 +59,10 @@ jobs:
       VER: ${{ needs.version.outputs.version }}
       # linuxdeploy is itself an AppImage; containers have no FUSE.
       APPIMAGE_EXTRACT_AND_RUN: "1"
+    # Inside a container the default shell is sh, which has no pipefail.
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v7
         with:
