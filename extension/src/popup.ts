@@ -16,6 +16,8 @@ import {
 } from "./settings.ts";
 import type { MediaItem } from "./state.ts";
 
+/** Media rows shown before "Show all". */
+const RECENT_MEDIA = 5;
 const ORIGINS = { origins: ["http://*/*", "https://*/*"] };
 
 async function main() {
@@ -60,18 +62,28 @@ async function main() {
     access.hidden = await chrome.permissions.request(ORIGINS);
   };
 
+  const error = byId("error");
+  /** Opens an extension page next to the tab. Some browsers refuse the opener (another window, split view): then without it. */
+  const openPage = async (url: string) => {
+    try {
+      await chrome.tabs.create({ url, openerTabId: tabId, index: (tab?.index ?? -1) + 1, windowId: tab?.windowId });
+    } catch {
+      try {
+        await chrome.tabs.create({ url });
+      } catch (reason) {
+        error.textContent = reason instanceof Error ? reason.message : String(reason);
+        error.hidden = false;
+        return;
+      }
+    }
+    close();
+  };
   const all = byId<HTMLButtonElement>("all");
   all.disabled = !site;
-  all.onclick = async () => {
-    await chrome.tabs.create({ url: batchPage(tabId), openerTabId: tabId });
-    close();
-  };
+  all.onclick = () => openPage(batchPage(tabId));
   const images = byId<HTMLButtonElement>("images");
   images.disabled = !site;
-  images.onclick = async () => {
-    await chrome.tabs.create({ url: imagesPage(tabId), openerTabId: tabId });
-    close();
-  };
+  images.onclick = () => openPage(imagesPage(tabId));
   byId("options").onclick = async () => {
     await chrome.runtime.openOptionsPage();
     close();
@@ -93,17 +105,31 @@ async function main() {
 
   const status = await sendMessage<Status>({ type: "status", tabId });
   if (status.lastError) {
-    byId("error").textContent = status.lastError;
-    byId("error").hidden = false;
+    error.textContent = status.lastError;
+    error.hidden = false;
     await sendMessage({ type: "clearError" });
   }
+  // Only the newest media by default: a long list buries the rest of the popup.
   let shown = "";
+  let showAll = false;
+  let latest: MediaItem[] = status.media;
+  const more = byId<HTMLButtonElement>("more-media");
+  more.onclick = () => {
+    showAll = true;
+    shown = "";
+    showMedia(latest);
+  };
   const showMedia = (media: MediaItem[]) => {
-    const key = media.map((item) => item.url).join(" ");
+    latest = media;
+    const newest = media.toReversed();
+    const visible = showAll ? newest : newest.slice(0, RECENT_MEDIA);
+    const key = visible.map((item) => item.url).join(" ") + `|${media.length}`;
     if (key === shown) return;
     shown = key;
     byId("empty").hidden = media.length > 0;
-    byId("media").replaceChildren(...media.toReversed().map(mediaRow));
+    byId("media").replaceChildren(...visible.map(mediaRow));
+    more.hidden = visible.length === media.length;
+    more.textContent = t("popupShowAllMedia", String(media.length));
   };
   showMedia(status.media);
   // The list grows while the video loads: refresh it while the popup is open.

@@ -209,7 +209,15 @@
     "message": "Fetching the available qualities..."
   },
   "popupTabMedia": {
-    "message": "Media in this tab"
+    "message": "Recently detected in this tab"
+  },
+  "popupShowAllMedia": {
+    "message": "Show all ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "popupNoMedia": {
     "message": "None detected yet. Start playback: the list updates on its own. If the extension was installed with this page open, reload the page."
