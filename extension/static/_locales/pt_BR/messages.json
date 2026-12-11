@@ -196,7 +196,15 @@
     "message": "Buscando as qualidades disponíveis..."
   },
   "popupTabMedia": {
-    "message": "Mídias desta aba"
+    "message": "Detectadas recentemente nesta aba"
+  },
+  "popupShowAllMedia": {
+    "message": "Mostrar todas ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "popupNoMedia": {
     "message": "Nenhuma detectada ainda. Inicie a reprodução: a lista se atualiza sozinha. Se a extensão foi instalada com esta página aberta, recarregue a página."
