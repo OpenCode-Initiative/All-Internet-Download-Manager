@@ -108,3 +108,7 @@ footer .grow { flex: 1; }
 .picker input[type="text"] { border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
 .picker .actions { display: flex; gap: 8px; margin: 8px 0; }
 .picker .actions button { flex: 1; }
+
+/* Popup: the media list sits at the end, below the footer. */
+.popup .recent { margin-top: 14px; border-top: 1px solid var(--line); }
+.popup button.link { background: none; border: none; padding: 4px 0; color: inherit; text-decoration: underline; cursor: pointer; }

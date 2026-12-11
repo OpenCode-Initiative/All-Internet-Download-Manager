@@ -101,7 +101,7 @@ or `AIDM-<version>-extension-firefox.zip` from the release and unzip it.
 - **Chrome, Edge, Brave and other Chromium browsers (123 or newer):** open
   `chrome://extensions` (or `edge://extensions`), enable "Developer mode", click "Load
   unpacked" and select the unzipped folder. Keep the folder: the browser loads it from there.
-- **Firefox (128 or newer):** open `about:debugging#/runtime/this-firefox`, click "Load
+- **Firefox (140 or newer):** open `about:debugging#/runtime/this-firefox`, click "Load
   Temporary Add-on" and select `manifest.json` inside the unzipped folder. Firefox removes
   temporary add-ons when it closes, until the extension is published and signed.
 

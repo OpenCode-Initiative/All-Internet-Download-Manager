@@ -3,6 +3,7 @@ import { describeHls, knownSegment, variantOfListed } from "./hls-info.ts";
 import {
   classify,
   dispositionName,
+  extension,
   isPage,
   isSegment,
   manifestKind,
@@ -21,7 +22,15 @@ const MIN_SIZE = 100 * 1024;
 export type HeadersDetails = Pick<
   chrome.webRequest.OnHeadersReceivedDetails,
   "url" | "tabId" | "type" | "statusCode" | "responseHeaders" | "initiator"
-> & { documentUrl?: string | undefined };
+> & { documentUrl?: string | undefined; method?: string | undefined };
+
+/** Largest response read to find out whether it is a manifest. */
+const MAX_MANIFEST = 2_000_000;
+/** Bytes read from the start of a response to recognize a manifest. */
+const SNIFF_BYTES = 512;
+/** Addresses already read, with what they turned out to be. */
+const sniffed = new Map<string, "hls" | "dash" | undefined>();
+const MAX_SNIFFED = 500;
 
 function header(details: HeadersDetails, name: string): string | undefined {
   return details.responseHeaders?.find((h) => h.name.toLowerCase() === name)?.value;
@@ -62,10 +71,71 @@ export function detectMedia(details: HeadersDetails): MediaItem | undefined {
   return { ...item, kind, ...(size > 0 && { size }) };
 }
 
+/**
+ * Pure logic: a response that may be an HLS or DASH manifest without saying so,
+ * served with a generic type and no telling extension. Only the body tells.
+ */
+export function mayBeManifest(details: HeadersDetails): boolean {
+  const { url, type, statusCode, method } = details;
+  if (!isHttp(url) || statusCode !== 200) return false;
+  if (method !== undefined && method.toUpperCase() !== "GET") return false;
+  if (type !== "xmlhttprequest" && type !== "other") return false;
+  const mime = mimeType(header(details, "content-type"));
+  if (!/^(text\/plain|application\/octet-stream|binary\/octet-stream|application\/x-unknown)?$/.test(mime)) {
+    return false;
+  }
+  if (/^\s*attachment/i.test(header(details, "content-disposition") ?? "")) return false;
+  const size = Number(header(details, "content-length") ?? 0);
+  if (size > MAX_MANIFEST) return false;
+  // Any other extension says what it is; text names may still hide a playlist.
+  const name = extension(urlFileName(url));
+  return name === "" || name === "txt" || /^\d+$/.test(name);
+}
+
+/** Reads the start of the body: `#EXTM3U` is HLS, an `MPD` root is DASH. */
+async function sniffManifest(url: string): Promise<"hls" | "dash" | undefined> {
+  const address = withoutHash(url);
+  if (sniffed.has(address)) return sniffed.get(address);
+  if (sniffed.size >= MAX_SNIFFED) sniffed.clear();
+  sniffed.set(address, undefined);
+  let found: "hls" | "dash" | undefined;
+  try {
+    const response = await fetch(address, { credentials: "include", signal: AbortSignal.timeout(8000) });
+    const reader = response.ok ? response.body?.getReader() : undefined;
+    if (reader) {
+      const bytes: number[] = [];
+      while (bytes.length < SNIFF_BYTES) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        bytes.push(...value.subarray(0, SNIFF_BYTES - bytes.length));
+      }
+      void reader.cancel().catch(() => {});
+      const start = new TextDecoder().decode(new Uint8Array(bytes)).replace(/^\uFEFF/, "").trimStart();
+      if (start.startsWith("#EXTM3U")) found = "hls";
+      else if (/^(<\?xml[^>]*>\s*)?(<!--[\s\S]*?-->\s*)*<MPD[\s>]/.test(start)) found = "dash";
+    }
+  } catch {
+    // Unreadable: treated as not a manifest.
+  }
+  sniffed.set(address, found);
+  return found;
+}
+
 export async function trackMedia(details: HeadersDetails): Promise<void> {
   const { tabId, type, statusCode } = details;
   if (tabId < 0) return;
-  const media = detectMedia(details);
+  let media = detectMedia(details);
+  if (!media && mayBeManifest(details)) {
+    const manifest = await sniffManifest(details.url);
+    if (manifest) {
+      media = detectMedia({
+        ...details,
+        responseHeaders: [
+          { name: "content-type", value: manifest === "hls" ? "application/vnd.apple.mpegurl" : "application/dash+xml" },
+        ],
+      });
+    }
+  }
   const redirect = statusCode >= 300 && statusCode < 400 && statusCode !== 304;
   const navigated =
     type === "main_frame" && !redirect && isPage(header(details, "content-type"));
