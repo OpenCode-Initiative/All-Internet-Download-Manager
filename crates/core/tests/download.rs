@@ -230,6 +230,29 @@ async fn work_dir_keeps_the_partial_out_of_the_destination() {
     assert!(!work.exists());
 }
 
+/// A given name without extension (the end of an extension-less URL) gets the
+/// one of the content type; a name with an extension stays as it is.
+#[tokio::test(flavor = "multi_thread")]
+async fn given_name_without_extension_gets_the_content_type_one() {
+    let (protocol, mode, _) = ALL[0];
+    let server = Server::start(
+        protocol,
+        Behavior {
+            content_type: Some("image/gif"),
+            ..file(64 * 1024)
+        },
+    )
+    .await;
+    let directory = TempDir::new().unwrap();
+    for (given, saved) in [("1796", "1796.gif"), ("photo.jpg", "photo.jpg")] {
+        let mut request = request(&server, &directory);
+        request.file_name = Some(given.into());
+        let outcome = run(client(&server, mode), request).await.unwrap();
+        assert_eq!(outcome.path, directory.path().join(saved));
+    }
+    assert_eq!(names(&directory), ["1796.gif", "photo.jpg"]);
+}
+
 /// A partial file next to the destination resumes where it stopped, even when
 /// a work folder is configured afterwards.
 #[tokio::test(flavor = "multi_thread")]

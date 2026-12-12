@@ -8,8 +8,10 @@ import {
   collectPage,
   filterImages,
   imageType,
+  itemFileName,
   pageItems,
   sequenceNames,
+  typeFromMime,
   type ImageFilter,
   type PageItem,
 } from "./page-items.ts";
@@ -75,6 +77,47 @@ async function collect() {
   }
   update();
   if (items.length === 0) message.textContent = t("imagesEmpty");
+  void detectTypes(items);
+}
+
+/** URLs without extension checked at most, and how many at a time. */
+const MAX_DETECT = 300;
+const DETECT_AT_ONCE = 4;
+
+/**
+ * Images whose URL has no extension: the type comes from the response headers,
+ * so that the type filter, the numbering and the saved name know it.
+ */
+async function detectTypes(list: PageItem[]) {
+  const queue = list.filter((item) => !imageType(item) && /^https?:/.test(item.url)).slice(0, MAX_DETECT);
+  const worker = async () => {
+    for (let item = queue.shift(); item; item = queue.shift()) {
+      const type = await responseType(item.url);
+      if (type && items.includes(item)) {
+        item.type = type;
+        update();
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: DETECT_AT_ONCE }, worker));
+}
+
+async function responseType(url: string): Promise<string | undefined> {
+  const ask = async (init: RequestInit) => {
+    const response = await fetch(url, {
+      credentials: "include",
+      referrerPolicy: "no-referrer",
+      signal: AbortSignal.timeout(8000),
+      ...init,
+    });
+    void response.body?.cancel();
+    return response.ok ? typeFromMime(response.headers.get("content-type")) : undefined;
+  };
+  // Some servers refuse HEAD: then only the first byte.
+  return (
+    (await ask({ method: "HEAD" }).catch(() => undefined)) ??
+    (await ask({ headers: { Range: "bytes=0-0" } }).catch(() => undefined))
+  );
 }
 
 function addCell(item: PageItem) {
@@ -149,7 +192,7 @@ const visible = () => filterImages(items, filter(), failed);
 const chosen = () => visible().filter((item) => selected.has(item));
 
 function names(list: PageItem[]): string[] {
-  return sequence.checked ? sequenceNames(list, prefix.value) : list.map((item) => item.name);
+  return sequence.checked ? sequenceNames(list, prefix.value) : list.map(itemFileName);
 }
 
 function update() {
