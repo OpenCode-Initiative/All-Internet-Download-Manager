@@ -28,6 +28,8 @@ export interface PageItem {
   height?: number;
   /** Came only from links (`<a href>`), not from a displayed image. */
   linked?: boolean;
+  /** Image type found from the response ("gif"), for a URL without extension. */
+  type?: string;
 }
 
 const MAX_ITEMS = 5000;
@@ -163,9 +165,35 @@ export function filterItems(items: PageItem[], kinds: ReadonlySet<Kind>, text: s
 }
 
 /** Lowercase extension of the name ("jpg"), or empty. JPEG counts as JPG. */
-export function imageType(item: Pick<PageItem, "name">): string {
-  const extension = /\.([a-z0-9]{2,5})$/i.exec(item.name)?.[1]?.toLowerCase() ?? "";
+function nameType(name: string): string {
+  const extension = /\.([a-z0-9]{2,5})$/i.exec(name)?.[1]?.toLowerCase() ?? "";
   return extension === "jpeg" ? "jpg" : extension;
+}
+
+/** The type found from the response or, failing that, the extension of the name. */
+export function imageType(item: Pick<PageItem, "name" | "type">): string {
+  return item.type ?? nameType(item.name);
+}
+
+/** Extension for an image `Content-Type` ("image/gif" → "gif"), or undefined. */
+export function typeFromMime(contentType: string | null | undefined): string | undefined {
+  const essence = contentType?.split(";")[0]?.trim().toLowerCase() ?? "";
+  const types: Record<string, string> = {
+    "image/jpeg": "jpg",
+    "image/jpg": "jpg",
+    "image/png": "png",
+    "image/gif": "gif",
+    "image/webp": "webp",
+    "image/avif": "avif",
+    "image/bmp": "bmp",
+    "image/svg+xml": "svg",
+  };
+  return types[essence];
+}
+
+/** The name with the known type added when it has no extension ("123" → "123.gif"). */
+export function itemFileName(item: Pick<PageItem, "name" | "type">): string {
+  return item.type && !nameType(item.name) ? `${item.name}.${item.type}` : item.name;
 }
 
 export interface ImageFilter {
@@ -210,7 +238,7 @@ export function filterImages(
  * Sequential names in the given order: "001.jpg", "002.png"... with the prefix.
  * Without a known extension, the original name stays.
  */
-export function sequenceNames(items: Pick<PageItem, "name">[], prefix = ""): string[] {
+export function sequenceNames(items: Pick<PageItem, "name" | "type">[], prefix = ""): string[] {
   const width = Math.max(3, String(items.length).length);
   const clean = prefix.replace(/[<>:"/\\|?*\u0000-\u001f]+/g, " ").trimStart();
   return items.map((item, index) => {

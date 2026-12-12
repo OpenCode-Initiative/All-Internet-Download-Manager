@@ -65,6 +65,7 @@ pub struct Behavior {
     pub alt_svc: Option<String>,
     /// Omits `Content-Length`.
     pub unknown_size: bool,
+    pub content_type: Option<&'static str>,
 }
 
 pub struct Seen {
@@ -384,6 +385,9 @@ fn respond<T>(shared: &Arc<Shared>, pace: &Pace, request: &Request<T>) -> Respon
         });
 
     let mut response = Response::builder();
+    if let Some(kind) = behavior.content_type {
+        response = response.header(header::CONTENT_TYPE, kind);
+    }
     if let Some(etag) = etag {
         response = response.header(header::ETAG, etag);
     }

@@ -31,7 +31,12 @@ pub fn from_reply(
         (Some(last), _) => last,
         (None, first) => first.unwrap_or_default(),
     };
-    let name = sanitize(&name);
+    with_type_extension(sanitize(&name), content_type)
+}
+
+/// Adds the extension of `content_type` to a name without a useful one
+/// ("123" with `image/gif` becomes "123.gif"). A name that has one stays.
+pub fn with_type_extension(name: String, content_type: Option<&str>) -> String {
     match content_type.and_then(extension_for) {
         Some(extension) if !useful(&name) => {
             let stem = name
@@ -222,6 +227,17 @@ mod tests {
             name(Some("attachment; filename=\"a;b.txt\""), "http://x/y"),
             "a;b.txt"
         );
+    }
+
+    #[test]
+    fn completes_a_name_without_extension() {
+        let complete = |name: &str, kind| with_type_extension(name.into(), kind);
+        assert_eq!(complete("1796", Some("image/gif")), "1796.gif");
+        assert_eq!(complete("001", Some("image/png; q=1")), "001.png");
+        assert_eq!(complete("photo.jpg", Some("image/webp")), "photo.jpg");
+        assert_eq!(complete("1796", Some("text/html")), "1796");
+        assert_eq!(complete("1796", None), "1796");
+        assert_eq!(complete("page.php", Some("image/gif")), "page.gif");
     }
 
     #[test]

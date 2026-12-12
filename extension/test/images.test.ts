@@ -1,6 +1,13 @@
 import { describe, expect, test } from "bun:test";
 import { cleanSubfolder } from "../src/classify.ts";
-import { filterImages, pageItems, sequenceNames, type ImageFilter } from "../src/page-items.ts";
+import {
+  filterImages,
+  itemFileName,
+  pageItems,
+  sequenceNames,
+  typeFromMime,
+  type ImageFilter,
+} from "../src/page-items.ts";
 
 const base: ImageFilter = {
   minWidth: 0, maxWidth: 0, minHeight: 0, maxHeight: 0, text: "", type: "", onlyLinks: false, hideErrors: false,
@@ -47,6 +54,22 @@ describe("image gallery", () => {
     expect(sequenceNames(items.slice(0, 3))).toEqual(["001.jpg", "002.png", "003.webp"]);
     expect(sequenceNames([{ name: "x.jpg" }], "Cap/1 ")).toEqual(["Cap 1 001.jpg"]);
     expect(sequenceNames([{ name: "sem-extensao" }])).toEqual(["sem-extensao"]);
+  });
+
+  test("type found from the response, for a URL without extension", () => {
+    expect(typeFromMime("image/gif")).toBe("gif");
+    expect(typeFromMime("Image/JPEG; charset=binary")).toBe("jpg");
+    expect(typeFromMime("text/html")).toBeUndefined();
+    expect(typeFromMime(null)).toBeUndefined();
+    const [plain] = pageItems([{ page, base: page, items: [{ tag: "image", url: "https://cdn.test/0/1796?e=1" }] }]);
+    expect(plain!.name).toBe("1796");
+    const typed = { ...plain!, type: "gif" };
+    expect(filterImages([plain!], { ...base, type: "gif" })).toEqual([]);
+    expect(filterImages([typed], { ...base, type: "gif" })).toEqual([typed]);
+    expect(sequenceNames([typed, { name: "x.jpg", type: "webp" }])).toEqual(["001.gif", "002.webp"]);
+    expect(itemFileName(typed)).toBe("1796.gif");
+    expect(itemFileName({ name: "photo.jpg", type: "webp" })).toBe("photo.jpg");
+    expect(itemFileName(plain!)).toBe("1796");
   });
 
   test("safe subfolder", () => {

@@ -154,9 +154,11 @@ pub async fn download(
     // If this future is dropped, the tasks stop too.
     let _guard = context.stop.clone().drop_guard();
 
-    let (probe, suggested, version) = probe(&context).await?;
+    let (probe, suggested, content_type, version) = probe(&context).await?;
     let name = match &context.request.file_name {
-        Some(name) => name::sanitize(name),
+        // A given name without extension (the last part of an extension-less
+        // URL) gets the one of the content type.
+        Some(name) => name::with_type_extension(name::sanitize(name), content_type.as_deref()),
         None => suggested,
     };
     fs::create_dir_all(&context.request.directory)?;
@@ -259,7 +261,7 @@ pub async fn download(
 }
 
 /// Requests only the first byte: `HEAD` does not always reflect how `GET` behaves.
-async fn probe(context: &Context) -> Result<(Probe, String, Version)> {
+async fn probe(context: &Context) -> Result<(Probe, String, Option<String>, Version)> {
     let routes = context.client.routes(&context.request.url, false);
     let (mut route, mut failures) = (0, 0);
     let response = loop {
@@ -298,6 +300,7 @@ async fn probe(context: &Context) -> Result<(Probe, String, Version)> {
         &context.request.url,
         response.url(),
     );
+    let content_type = text(headers, header::CONTENT_TYPE);
     tracing::debug!(?version, status = %response.status(), "server responded");
     let range = text(headers, header::CONTENT_RANGE);
     let probe = match response.status() {
@@ -330,7 +333,7 @@ async fn probe(context: &Context) -> Result<(Probe, String, Version)> {
             });
         }
     };
-    Ok((probe, name, version))
+    Ok((probe, name, content_type, version))
 }
 
 fn prepare(
