@@ -37,6 +37,7 @@ dependencies = [
  "aidm-storage",
  "anyhow",
  "base64 0.22.1",
+ "gtk",
  "image",
  "serde",
  "serde_json",

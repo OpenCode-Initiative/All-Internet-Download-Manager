@@ -86,7 +86,7 @@ A task is only done when the documentation it affects matches the real state of 
 | `crates/media` (`aidm-media`) | HLS and DASH: `catalog.rs`, `hls.rs`, `dash.rs`, `plan.rs`, `http.rs`, `download.rs`, `mux.rs` (ffmpeg). `ytdlp.rs`: video pages through an external yt-dlp. `spotify.rs`: Spotify tracks searched on YouTube (Spotify metadata only, never its audio). `tools.rs`: finds yt-dlp, ffmpeg and deno |
 | `crates/ipc` (`aidm-ipc`) | Messages and local channel between host and app |
 | `crates/native-host` (`aidm-native-host`) | Browser bridge and its registration (`install.rs`; `--system` on Linux writes to `/etc` and `/usr/lib`, used by the `.deb`) |
-| `app/` (`aidm-app`, binary `aidm`) | Tauri 2 app: `main.rs` (startup, single instance), `commands.rs` (UI commands), `bridge.rs` (IPC requests), `events.rs`, `tray.rs`, `clipboard.rs`, `state.rs` (preferences), `thumbs.rs` (previews and tray icons). The UI is plain JavaScript in `app/ui`, without npm. Installers: `tauri.bundle.json`, `installer/` and `scripts/bundle.*` |
+| `app/` (`aidm-app`, binary `aidm`) | Tauri 2 app: `main.rs` (startup, single instance), `commands.rs` (UI commands), `bridge.rs` (IPC requests), `events.rs`, `tray.rs`, `clipboard.rs`, `state.rs` (preferences), `thumbs.rs` (previews and tray icons), `titlebar.rs` (title bar clicks on Wayland). The UI is plain JavaScript in `app/ui`, without npm. Installers: `tauri.bundle.json`, `installer/` and `scripts/bundle.*` |
 | `extension/` | MV3 extension in TypeScript for Chromium and Firefox |
 
 ### Main APIs
