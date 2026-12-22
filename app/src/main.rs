@@ -11,6 +11,8 @@ mod events;
 mod i18n;
 mod state;
 mod thumbs;
+#[cfg(target_os = "linux")]
+mod titlebar;
 mod tray;
 
 use aidm_ipc::{Endpoint, Error as IpcError, Request, Server};
@@ -147,6 +149,10 @@ fn main() {
             let state = app.state::<AppState>();
             state.load_prefs(data.join(PREFS));
             tray::create(app)?;
+            #[cfg(target_os = "linux")]
+            if let Some(window) = app.get_webview_window("main") {
+                titlebar::let_clicks_through(&window);
+            }
 
             let handle = app.handle().clone();
             match tauri::async_runtime::block_on(Downloads::open(data.join(DATABASE))) {

@@ -40,3 +40,7 @@ tokio = { version = "1", features = ["macros", "process", "rt-multi-thread", "sy
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 url = "2"
+
+# Same version Tauri uses: gives access to the native window (see `titlebar.rs`).
+[target.'cfg(target_os = "linux")'.dependencies]
+gtk = "0.18"
